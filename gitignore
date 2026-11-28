@@ -1,0 +1,39 @@
+# Dependencies
+/node_modules
+
+# Build output and caches
+/dist
+/tmp
+/out-tsc
+/bazel-out
+/.angular/cache
+.sass-cache/
+
+# Tests
+/coverage
+
+# Logs
+npm-debug.log*
+yarn-error.log
+*.log
+
+# Secrets and local settings
+.env
+.env.*
+!.env.example
+
+# Supabase local files
+supabase/.temp/
+supabase/.branches/
+
+# Editors
+/.idea
+.vscode/*
+!.vscode/extensions.json
+!.vscode/launch.json
+!.vscode/tasks.json
+!.vscode/settings.json
+
+# System files
+.DS_Store
+Thumbs.db
