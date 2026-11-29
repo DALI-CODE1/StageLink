@@ -92,5 +92,4 @@ src/app/
 
 ## Team
 
-- dali
-- dalila
+- dali & dalila
