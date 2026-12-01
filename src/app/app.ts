@@ -7,5 +7,6 @@ import { Footer } from './shared/footer/footer';
   selector: 'app-root',
   imports: [RouterOutlet, Navbar, Footer],
   templateUrl: './app.html',
+  styleUrl: './app.css',
 })
 export class App {}

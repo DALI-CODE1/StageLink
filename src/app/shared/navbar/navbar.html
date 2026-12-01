@@ -1,16 +1,19 @@
-<nav>
-  <a routerLink="/login">Login</a>
-  <a routerLink="/register">Register</a>
+<mat-toolbar color="primary">
+  <span>StageLink</span>
+  <span class="spacer"></span>
 
-  <a routerLink="/student/offers">Offers</a>
-  <a routerLink="/student/applications">My applications</a>
-  <a routerLink="/student/profile">Student profile</a>
+  <a mat-button routerLink="/login">Login</a>
+  <a mat-button routerLink="/register">Register</a>
 
-  <a routerLink="/company/offers">My offers</a>
-  <a routerLink="/company/offers/new">New offer</a>
-  <a routerLink="/company/profile">Company profile</a>
+  <a mat-button routerLink="/student/offers">Offers</a>
+  <a mat-button routerLink="/student/applications">My applications</a>
+  <a mat-button routerLink="/student/profile">Student profile</a>
 
-  <a routerLink="/admin/dashboard">Dashboard</a>
-  <a routerLink="/admin/companies">Companies</a>
-  <a routerLink="/admin/offers">Moderation</a>
-</nav>
+  <a mat-button routerLink="/company/offers">My offers</a>
+  <a mat-button routerLink="/company/offers/new">New offer</a>
+  <a mat-button routerLink="/company/profile">Company profile</a>
+
+  <a mat-button routerLink="/admin/dashboard">Dashboard</a>
+  <a mat-button routerLink="/admin/companies">Companies</a>
+  <a mat-button routerLink="/admin/offers">Moderation</a>
+</mat-toolbar>
