@@ -25,11 +25,16 @@
         @if (offer.competences.length === 0) {
         <p>No specific skills listed.</p>
         } @else {
+        <p><strong>Skill match: {{ matchPercent() }}% ({{ matchedSkills().length }} of {{ offer.competences.length }}
+                skills)</strong></p>
         <mat-chip-set>
             @for (skill of offer.competences; track skill) {
-            <mat-chip>{{ skill }}</mat-chip>
+            <mat-chip [highlighted]="isMatched(skill)">{{ skill }}</mat-chip>
             }
         </mat-chip-set>
+        @if (studentSkills.length === 0) {
+        <p>Add your skills in your profile to see your match.</p>
+        }
         }
 
         <h3>About the company</h3>
