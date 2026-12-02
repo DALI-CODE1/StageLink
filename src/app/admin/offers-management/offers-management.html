@@ -1,1 +1,29 @@
-<p>offers-management works!</p>
+<h2>Offers</h2>
+
+@if (loading) {
+  <p>Loading offers...</p>
+} @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else if (offers.length === 0) {
+  <p>No offers yet.</p>
+} @else {
+  <div class="offers-list">
+    @for (offer of offers; track offer.id) {
+      <mat-card class="offer-card">
+        <mat-card-header>
+          <mat-card-title>{{ offer.titre }}</mat-card-title>
+          <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }} - {{ offer.ville }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Status: <strong>{{ statusLabel(offer.statut) }}</strong></p>
+        </mat-card-content>
+        <mat-card-actions>
+          @if (offer.statut !== 'fermee') {
+            <button mat-raised-button color="primary" (click)="closeOffer(offer)" [disabled]="updating">Close</button>
+          }
+          <button mat-raised-button color="warn" (click)="deleteOffer(offer)" [disabled]="updating">Delete</button>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}
