@@ -2,18 +2,26 @@
   <span>StageLink</span>
   <span class="spacer"></span>
 
-  <a mat-button routerLink="/login">Login</a>
-  <a mat-button routerLink="/register">Register</a>
-
-  <a mat-button routerLink="/student/offers">Offers</a>
-  <a mat-button routerLink="/student/applications">My applications</a>
-  <a mat-button routerLink="/student/profile">Student profile</a>
-
-  <a mat-button routerLink="/company/offers">My offers</a>
-  <a mat-button routerLink="/company/offers/new">New offer</a>
-  <a mat-button routerLink="/company/profile">Company profile</a>
-
-  <a mat-button routerLink="/admin/dashboard">Dashboard</a>
-  <a mat-button routerLink="/admin/companies">Companies</a>
-  <a mat-button routerLink="/admin/offers">Moderation</a>
+  @if (!profile) {
+    <a mat-button routerLink="/login">Login</a>
+    <a mat-button routerLink="/register">Register</a>
+  } @else if (profile.role === 'etudiant') {
+    <a mat-button routerLink="/student/offers">Offers</a>
+    <a mat-button routerLink="/student/applications">My applications</a>
+    <a mat-button routerLink="/student/profile">My profile</a>
+    <span class="user-name">{{ profile.nom }}</span>
+    <button mat-button (click)="logout()">Logout</button>
+  } @else if (profile.role === 'entreprise') {
+    <a mat-button routerLink="/company/offers">My offers</a>
+    <a mat-button routerLink="/company/offers/new">New offer</a>
+    <a mat-button routerLink="/company/profile">My profile</a>
+    <span class="user-name">{{ profile.nom }}</span>
+    <button mat-button (click)="logout()">Logout</button>
+  } @else if (profile.role === 'admin') {
+    <a mat-button routerLink="/admin/dashboard">Dashboard</a>
+    <a mat-button routerLink="/admin/companies">Companies</a>
+    <a mat-button routerLink="/admin/offers">Offers</a>
+    <span class="user-name">{{ profile.nom }}</span>
+    <button mat-button (click)="logout()">Logout</button>
+  }
 </mat-toolbar>
