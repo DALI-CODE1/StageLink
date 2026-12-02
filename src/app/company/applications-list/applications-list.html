@@ -1,1 +1,29 @@
-<p>applications-list works!</p>
+<a mat-button routerLink="/company/offers">Back to my offers</a>
+
+<h2>Applications @if (offerTitle) { for "{{ offerTitle }}" }</h2>
+
+@if (loading) {
+  <p>Loading applications...</p>
+} @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else if (applications.length === 0) {
+  <p>No applications for this offer yet.</p>
+} @else {
+  <div class="applications-list">
+    @for (app of applications; track app.id) {
+      <mat-card class="application-card">
+        <mat-card-header>
+          <mat-card-title>{{ app.profiles?.nom }}</mat-card-title>
+          <mat-card-subtitle>{{ app.profiles?.email }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
+          <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-button [routerLink]="['/company/applications', app.id]">View application</a>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}
