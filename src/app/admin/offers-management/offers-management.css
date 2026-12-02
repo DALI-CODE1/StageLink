@@ -1,0 +1,19 @@
+h2 {
+  margin: 0 0 16px;
+}
+
+.offers-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.offer-card mat-card-actions {
+  display: flex;
+  gap: 8px;
+  padding: 16px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
