@@ -1,1 +1,36 @@
-<p>dashboard works!</p>
+<h2>Dashboard</h2>
+
+@if (loading) {
+  <p>Loading statistics...</p>
+} @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else {
+  <div class="stats-grid">
+    <mat-card class="stat-card">
+      <mat-card-header><mat-card-title>Students</mat-card-title></mat-card-header>
+      <mat-card-content><p class="stat-number">{{ students }}</p></mat-card-content>
+    </mat-card>
+    <mat-card class="stat-card">
+      <mat-card-header><mat-card-title>Companies</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="stat-number">{{ companies }}</p>
+        <p>Pending: {{ companiesPending }} - Approved: {{ companiesApproved }} - Blocked: {{ companiesBlocked }}</p>
+      </mat-card-content>
+    </mat-card>
+    <mat-card class="stat-card">
+      <mat-card-header><mat-card-title>Offers</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="stat-number">{{ offers }}</p>
+        <p>Open: {{ offersOpen }} - Closed: {{ offersClosed }}</p>
+      </mat-card-content>
+    </mat-card>
+    <mat-card class="stat-card">
+      <mat-card-header><mat-card-title>Applications</mat-card-title></mat-card-header>
+      <mat-card-content>
+        <p class="stat-number">{{ applications }}</p>
+        <p>Sent: {{ appSent }} - Viewed: {{ appViewed }} - Interview: {{ appInterview }}</p>
+        <p>Accepted: {{ appAccepted }} - Rejected: {{ appRejected }}</p>
+      </mat-card-content>
+    </mat-card>
+  </div>
+}
