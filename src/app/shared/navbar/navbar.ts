@@ -3,10 +3,13 @@ import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService, Profile } from '../../core/auth.service';
+import { AsyncPipe } from '@angular/common';
+import { MatIconModule } from '@angular/material/icon';
+import { ThemeService } from '../../core/theme.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, MatButtonModule, MatToolbarModule],
+  imports: [RouterLink, MatButtonModule, MatToolbarModule, AsyncPipe, MatIconModule],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })
@@ -14,6 +17,8 @@ export class Navbar implements OnInit {
   private auth = inject(AuthService);
   private router = inject(Router);
   private cdr = inject(ChangeDetectorRef);
+
+  theme = inject(ThemeService);
 
   profile: Profile | null = null;
 
