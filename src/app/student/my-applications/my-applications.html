@@ -1,11 +1,11 @@
-<h2>My applications</h2>
+<h2>{{ 'apps.title' | translate }}</h2>
 
 @if (loading) {
-  <p>Loading your applications...</p>
+  <p>{{ 'apps.loading' | translate }}</p>
 } @else if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 } @else if (applications.length === 0) {
-  <p>You have not applied to any offer yet.</p>
+  <p>{{ 'apps.noApps' | translate }}</p>
 } @else {
   <div class="applications-list">
     @for (app of applications; track app.id) {
@@ -15,11 +15,11 @@
           <mat-card-subtitle>{{ app.offers?.companies?.nom }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
+          <p>{{ 'apps.statusLabel' | translate }}: <strong>{{ statusLabel(app.statut) }}</strong></p>
           @if (isLate(app)) {
-            <p class="late">Réponse en retard</p>
+            <p class="late">{{ 'apps.late' | translate }}</p>
           }
-          <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
+          <p>{{ 'apps.sentOn' | translate }}: {{ app.created_at | date:'mediumDate' }}</p>
         </mat-card-content>
       </mat-card>
     }
