@@ -1,47 +1,74 @@
 <a mat-button routerLink="/student/offers">Back to offers</a>
 
 @if (loading) {
-  <p>Loading offer...</p>
+<p>Loading offer...</p>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+<p class="error">{{ errorMessage }}</p>
 } @else if (offer) {
-  <mat-card class="details-card">
+<mat-card class="details-card">
     <mat-card-header>
-      <mat-card-title>{{ offer.titre }}</mat-card-title>
-      <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
+        <mat-card-title>{{ offer.titre }}</mat-card-title>
+        <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
-      <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
-      <p>{{ offer.nb_places }} place(s) - Status: {{ offer.statut }}</p>
-      @if (offer.date_limite) {
+        <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
+        <p>{{ offer.nb_places }} place(s) - Status: {{ offer.statut }}</p>
+        @if (offer.date_limite) {
         <p>Deadline: {{ offer.date_limite }}</p>
-      }
+        }
 
-      <h3>Description</h3>
-      <p>{{ offer.description }}</p>
+        <h3>Description</h3>
+        <p>{{ offer.description }}</p>
 
-      <h3>Required skills</h3>
-      @if (offer.competences.length === 0) {
+        <h3>Required skills</h3>
+        @if (offer.competences.length === 0) {
         <p>No specific skills listed.</p>
-      } @else {
+        } @else {
         <mat-chip-set>
-          @for (skill of offer.competences; track skill) {
+            @for (skill of offer.competences; track skill) {
             <mat-chip>{{ skill }}</mat-chip>
-          }
+            }
         </mat-chip-set>
-      }
+        }
 
-      <h3>About the company</h3>
-      @if (offer.companies) {
+        <h3>About the company</h3>
+        @if (offer.companies) {
         <p><strong>{{ offer.companies.nom }}</strong> - {{ offer.companies.secteur }}</p>
         <p>{{ offer.companies.description }}</p>
         <p>{{ offer.companies.ville }}</p>
-      }
+        }
     </mat-card-content>
 
-    <mat-card-actions>
-      <button mat-raised-button color="primary" disabled>Apply (coming in Issue 15)</button>
+    <mat-card-actions class="apply-section">
+        @if (alreadyApplied) {
+        <p class="saved">You already applied to this offer.</p>
+        } @else if (offer.statut !== 'ouverte') {
+        <p>This offer is closed.</p>
+        } @else if (isExpired) {
+        <p>This offer has passed its deadline.</p>
+        } @else if (!cvUrl) {
+        <p>Upload your CV in your profile first, then come back to apply.</p>
+        <a mat-raised-button color="primary" routerLink="/student/profile">Go to my profile</a>
+        } @else {
+        <form [formGroup]="form" (ngSubmit)="apply()">
+            <mat-form-field appearance="outline">
+                <mat-label>Message to the company</mat-label>
+                <textarea matInput formControlName="message" rows="4"
+                    placeholder="Hello, I am interested in this internship because..."></textarea>
+            </mat-form-field>
+            <p>Your CV from your profile will be sent with this application.</p>
+            @if (errorMessage) {
+            <p class="error">{{ errorMessage }}</p>
+            }
+            @if (savedMessage) {
+            <p class="saved">{{ savedMessage }}</p>
+            }
+            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || applying">
+                {{ applying ? 'Sending...' : 'Apply' }}
+            </button>
+        </form>
+        }
     </mat-card-actions>
-  </mat-card>
+</mat-card>
 }
