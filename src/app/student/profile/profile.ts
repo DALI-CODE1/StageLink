@@ -7,6 +7,7 @@ import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: "app-profile",
@@ -17,6 +18,7 @@ import { supabase } from "../../core/supabase.client";
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    TranslatePipe
   ],
   templateUrl: "./profile.html",
   styleUrl: "./profile.css",
