@@ -1,54 +1,66 @@
 <mat-card class="profile-card">
-  <mat-card-header>
-    <mat-card-title>My profile</mat-card-title>
-    <mat-card-subtitle>Your details help companies find you</mat-card-subtitle>
-  </mat-card-header>
+    <mat-card-header>
+        <mat-card-title>My profile</mat-card-title>
+        <mat-card-subtitle>Your details help companies find you</mat-card-subtitle>
+    </mat-card-header>
 
-  <mat-card-content>
-    @if (loading) {
-      <p>Loading your profile...</p>
-    } @else {
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <mat-form-field appearance="outline">
-          <mat-label>Specialty</mat-label>
-          <mat-select formControlName="specialite">
-            @for (s of specialites; track s) {
-              <mat-option [value]="s">{{ s }}</mat-option>
+    <mat-card-content>
+        @if (loading) {
+        <p>Loading your profile...</p>
+        } @else {
+        <form [formGroup]="form" (ngSubmit)="save()">
+            <mat-form-field appearance="outline">
+                <mat-label>Specialty</mat-label>
+                <mat-select formControlName="specialite">
+                    @for (s of specialites; track s) {
+                    <mat-option [value]="s">{{ s }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Level</mat-label>
+                <mat-select formControlName="niveau">
+                    @for (n of niveaux; track n) {
+                    <mat-option [value]="n">{{ n }}</mat-option>
+                    }
+                </mat-select>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>Skills</mat-label>
+                <input matInput formControlName="competences" placeholder="Angular, TypeScript, SQL" />
+                <mat-hint>Separate skills with a comma</mat-hint>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+                <mat-label>City</mat-label>
+                <input matInput formControlName="ville" placeholder="Tunis" />
+            </mat-form-field>
+
+            @if (savedMessage) {
+            <p class="saved">{{ savedMessage }}</p>
             }
-          </mat-select>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>Level</mat-label>
-          <mat-select formControlName="niveau">
-            @for (n of niveaux; track n) {
-              <mat-option [value]="n">{{ n }}</mat-option>
+            @if (errorMessage) {
+            <p class="error">{{ errorMessage }}</p>
             }
-          </mat-select>
-        </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>Skills</mat-label>
-          <input matInput formControlName="competences" placeholder="Angular, TypeScript, SQL" />
-          <mat-hint>Separate skills with a comma</mat-hint>
-        </mat-form-field>
+            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
+                {{ saving ? 'Saving...' : 'Save profile' }}
+            </button>
 
-        <mat-form-field appearance="outline">
-          <mat-label>City</mat-label>
-          <input matInput formControlName="ville" placeholder="Tunis" />
-        </mat-form-field>
+            <div class="cv-section">
+                <label>CV (PDF)</label>
+                <input type="file" accept="application/pdf" (change)="onCvSelected($event)" />
+                @if (uploadingCv) {
+                <p>Uploading CV...</p>
+                }
+                @if (cvUrl) {
+                <a [href]="cvUrl" target="_blank">View my CV</a>
+                }
+            </div>
 
-        @if (savedMessage) {
-          <p class="saved">{{ savedMessage }}</p>
+        </form>
         }
-        @if (errorMessage) {
-          <p class="error">{{ errorMessage }}</p>
-        }
-
-        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
-          {{ saving ? 'Saving...' : 'Save profile' }}
-        </button>
-      </form>
-    }
-  </mat-card-content>
+    </mat-card-content>
 </mat-card>

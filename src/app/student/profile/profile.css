@@ -30,3 +30,11 @@ button[type="submit"] {
   color: var(--mat-sys-error);
   margin: 0 0 8px;
 }
+
+
+.cv-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
