@@ -1,1 +1,47 @@
-<p>offer-details works!</p>
+<a mat-button routerLink="/student/offers">Back to offers</a>
+
+@if (loading) {
+  <p>Loading offer...</p>
+} @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else if (offer) {
+  <mat-card class="details-card">
+    <mat-card-header>
+      <mat-card-title>{{ offer.titre }}</mat-card-title>
+      <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
+    </mat-card-header>
+
+    <mat-card-content>
+      <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
+      <p>{{ offer.nb_places }} place(s) - Status: {{ offer.statut }}</p>
+      @if (offer.date_limite) {
+        <p>Deadline: {{ offer.date_limite }}</p>
+      }
+
+      <h3>Description</h3>
+      <p>{{ offer.description }}</p>
+
+      <h3>Required skills</h3>
+      @if (offer.competences.length === 0) {
+        <p>No specific skills listed.</p>
+      } @else {
+        <mat-chip-set>
+          @for (skill of offer.competences; track skill) {
+            <mat-chip>{{ skill }}</mat-chip>
+          }
+        </mat-chip-set>
+      }
+
+      <h3>About the company</h3>
+      @if (offer.companies) {
+        <p><strong>{{ offer.companies.nom }}</strong> - {{ offer.companies.secteur }}</p>
+        <p>{{ offer.companies.description }}</p>
+        <p>{{ offer.companies.ville }}</p>
+      }
+    </mat-card-content>
+
+    <mat-card-actions>
+      <button mat-raised-button color="primary" disabled>Apply (coming in Issue 15)</button>
+    </mat-card-actions>
+  </mat-card>
+}
