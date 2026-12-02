@@ -1,0 +1,25 @@
+.details-card {
+  width: 100%;
+  max-width: 720px;
+  padding: 8px;
+  margin-top: 8px;
+}
+
+.details-card h3 {
+  margin: 24px 0 8px;
+}
+
+.details-card mat-card-content p {
+  margin: 4px 0;
+}
+
+.actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  padding: 16px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
