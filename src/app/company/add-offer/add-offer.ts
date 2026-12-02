@@ -37,6 +37,7 @@ export class AddOffer implements OnInit {
   isEdit = false;
   private companyId = "";
   private offerId = "";
+  private companyStatut = "";
 
   domaines = [
     "Developpement Web",
@@ -72,7 +73,7 @@ export class AddOffer implements OnInit {
         from(
           supabase
             .from("companies")
-            .select("id")
+            .select("id, statut")
             .eq("user_id", data.session.user.id)
             .maybeSingle(),
         ).subscribe({
@@ -84,6 +85,7 @@ export class AddOffer implements OnInit {
               return;
             }
             this.companyId = company.id;
+            this.companyStatut = company.statut;
             if (!this.isEdit) {
               this.loading = false;
               this.cdr.detectChanges();
@@ -122,6 +124,12 @@ export class AddOffer implements OnInit {
 
   save(): void {
     if (this.form.invalid || !this.companyId) {
+      return;
+    }
+    if (this.companyStatut !== "approuvee") {
+      this.errorMessage =
+        "Your company is not approved yet. Wait for admin approval before publishing an offer.";
+      this.cdr.detectChanges();
       return;
     }
     if (!this.isEdit) {
