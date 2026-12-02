@@ -1,0 +1,17 @@
+h2 {
+  margin: 8px 0 16px;
+}
+
+.applications-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.application-card mat-card-content p {
+  margin: 4px 0;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}
