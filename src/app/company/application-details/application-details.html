@@ -1,51 +1,57 @@
 <a mat-button routerLink="/company/offers">Back to my offers</a>
 
 @if (loading) {
-  <p>Loading application...</p>
+<p>Loading application...</p>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+<p class="error">{{ errorMessage }}</p>
 } @else if (application) {
-  <mat-card class="details-card">
+<mat-card class="details-card">
     <mat-card-header>
-      <mat-card-title>{{ application.profiles?.nom }}</mat-card-title>
-      <mat-card-subtitle>{{ application.offers?.titre }} - {{ application.profiles?.email }}</mat-card-subtitle>
+        <mat-card-title>{{ application.profiles?.nom }}</mat-card-title>
+        <mat-card-subtitle>{{ application.offers?.titre }} - {{ application.profiles?.email }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
-      <p>Status: <strong>{{ statusLabel(application.statut) }}</strong></p>
-      <p>Sent on: {{ application.created_at | date:'mediumDate' }}</p>
+        <p>Status: <strong>{{ statusLabel(application.statut) }}</strong></p>
+        <p>Sent on: {{ application.created_at | date:'mediumDate' }}</p>
 
-      @if (studentProfile) {
+        @if (studentProfile) {
         <h3>Student profile</h3>
         <p>{{ studentProfile.specialite }} - {{ studentProfile.niveau }} - {{ studentProfile.ville }}</p>
         <p>Skills: {{ studentProfile.competences.join(', ') }}</p>
-      }
+        }
 
-      <h3>Message</h3>
-      <p>{{ application.message }}</p>
+        <h3>Message</h3>
+        <p>{{ application.message }}</p>
 
-      <h3>CV</h3>
-      @if (application.cv_url) {
-        <a mat-raised-button color="primary" [href]="application.cv_url" target="_blank" (click)="onCvClick()">Open CV</a>
+        <h3>CV</h3>
+        @if (application.cv_url) {
+        <a mat-raised-button color="primary" [href]="application.cv_url" target="_blank" (click)="onCvClick()">Open
+            CV</a>
         <p>Opening the CV marks the application as Viewed.</p>
-      } @else {
+        } @else {
         <p>No CV attached.</p>
-      }
+        }
 
-      <h3>History</h3>
-      @for (row of history; track row.id) {
+        <h3>History</h3>
+        @for (row of history; track row.id) {
         <p>{{ statusLabel(row.statut) }} - {{ row.created_at | date:'medium' }}</p>
-      }
+        }
     </mat-card-content>
 
     <mat-card-actions class="actions">
-      @if (!isFinal) {
-        <button mat-raised-button color="primary" (click)="changeStatus('entretien')" [disabled]="updating || application.statut === 'entretien'">Invite to interview</button>
-        <button mat-raised-button color="accent" (click)="changeStatus('acceptee')" [disabled]="updating">Accept</button>
+        @if (!isFinal) {
+        <button mat-raised-button color="primary" (click)="changeStatus('entretien')"
+            [disabled]="updating || application.statut === 'entretien'">Invite to interview</button>
+        <button mat-raised-button color="accent" (click)="changeStatus('acceptee')"
+            [disabled]="updating">Accept</button>
         <button mat-raised-button color="warn" (click)="changeStatus('refusee')" [disabled]="updating">Reject</button>
-      } @else {
+        } @else {
         <p>This application is closed: {{ statusLabel(application.statut) }}.</p>
-      }
+        }
+        @if (isLate()) {
+        <p class="late">Réponse en retard</p>
+        }
     </mat-card-actions>
-  </mat-card>
+</mat-card>
 }

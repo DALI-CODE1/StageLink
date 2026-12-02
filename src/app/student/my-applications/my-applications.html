@@ -1,24 +1,27 @@
 <h2>My applications</h2>
 
 @if (loading) {
-  <p>Loading your applications...</p>
+<p>Loading your applications...</p>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+<p class="error">{{ errorMessage }}</p>
 } @else if (applications.length === 0) {
-  <p>You have not applied to any offer yet.</p>
+<p>You have not applied to any offer yet.</p>
 } @else {
-  <div class="applications-list">
+<div class="applications-list">
     @for (app of applications; track app.id) {
-      <mat-card class="application-card">
+    <mat-card class="application-card">
         <mat-card-header>
-          <mat-card-title>{{ app.offers?.titre }}</mat-card-title>
-          <mat-card-subtitle>{{ app.offers?.companies?.nom }}</mat-card-subtitle>
+            <mat-card-title>{{ app.offers?.titre }}</mat-card-title>
+            <mat-card-subtitle>{{ app.offers?.companies?.nom }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
-          <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
+            <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
+            <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
         </mat-card-content>
-      </mat-card>
+    </mat-card>
     }
-  </div>
+    @if (isLate(app)) {
+    <p class="late">Réponse en retard</p>
+    }
+</div>
 }
