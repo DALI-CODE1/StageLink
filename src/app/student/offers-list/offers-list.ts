@@ -1,10 +1,78 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { FormBuilder, ReactiveFormsModule } from '@angular/forms';
+import { RouterLink } from '@angular/router';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
+import { from } from 'rxjs';
+import { supabase } from '../../core/supabase.client';
+
+interface Offer {
+  id: string;
+  titre: string;
+  domaine: string;
+  type: string;
+  ville: string;
+  duree: string;
+  nb_places: number;
+  date_limite: string | null;
+  companies: { nom: string } | null;
+}
 
 @Component({
-  imports: [],
   selector: 'app-offers-list',
-  styleUrl: './offers-list.css',
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
   templateUrl: './offers-list.html',
+  styleUrl: './offers-list.css'
 })
-export class OffersList {
+export class OffersList implements OnInit {
+  private fb = inject(FormBuilder);
+  private cdr = inject(ChangeDetectorRef);
+
+  loading = true;
+  errorMessage = '';
+  offers: Offer[] = [];
+  filteredOffers: Offer[] = [];
+
+  domaines = ['Developpement Web', 'Developpement Mobile', 'Data / IA', 'Reseaux', 'Cybersecurite', 'Design UI/UX'];
+
+  filters = this.fb.group({
+    domaine: [''],
+    ville: [''],
+    duree: [''],
+    type: ['']
+  });
+
+  ngOnInit(): void {
+    from(supabase.from('offers').select('*, companies(nom)').eq('statut', 'ouverte').order('created_at', { ascending: false })).subscribe({
+      next: ({ data, error }) => {
+        this.loading = false;
+        if (error) {
+          this.errorMessage = error.message;
+        } else {
+          this.offers = (data ?? []) as Offer[];
+          this.filteredOffers = this.offers;
+        }
+        this.cdr.detectChanges();
+      }
+    });
+    this.filters.valueChanges.subscribe(() => this.applyFilters());
+  }
+
+  applyFilters(): void {
+    const { domaine, ville, duree, type } = this.filters.value;
+    this.filteredOffers = this.offers.filter(o =>
+      (!domaine || o.domaine === domaine) &&
+      (!type || o.type === type) &&
+      (!ville || o.ville.toLowerCase().includes(ville.toLowerCase())) &&
+      (!duree || o.duree.toLowerCase().includes(duree.toLowerCase()))
+    );
+    this.cdr.detectChanges();
+  }
+
+  clearFilters(): void {
+    this.filters.reset({ domaine: '', ville: '', duree: '', type: '' });
+  }
 }
