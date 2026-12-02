@@ -23,3 +23,23 @@
 .error {
   color: var(--mat-sys-error);
 }
+
+
+.apply-section {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px;
+}
+
+.apply-section form {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
+}
+
+.saved {
+  color: green;
+  margin: 0 0 8px;
+}
