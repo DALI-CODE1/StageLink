@@ -1,0 +1,25 @@
+.offers-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+}
+
+.offers-header h2 {
+  margin: 0;
+}
+
+.offers-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.offer-card mat-card-actions {
+  display: flex;
+  gap: 4px;
+}
+
+.error {
+  color: var(--mat-sys-error);
+}

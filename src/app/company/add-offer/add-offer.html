@@ -1,1 +1,70 @@
-<p>add-offer works!</p>
+<mat-card class="offer-card">
+  <mat-card-header>
+    <mat-card-title>{{ isEdit ? 'Edit offer' : 'New offer' }}</mat-card-title>
+  </mat-card-header>
+
+  <mat-card-content>
+    @if (loading) {
+      <p>Loading...</p>
+    } @else {
+      <form [formGroup]="form" (ngSubmit)="save()">
+        <mat-form-field appearance="outline">
+          <mat-label>Title</mat-label>
+          <input matInput formControlName="titre" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Description</mat-label>
+          <textarea matInput formControlName="description" rows="4"></textarea>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Domain</mat-label>
+          <mat-select formControlName="domaine">
+            @for (d of domaines; track d) {
+              <mat-option [value]="d">{{ d }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-radio-group formControlName="type" aria-label="Type">
+          <mat-radio-button value="stage">Stage</mat-radio-button>
+          <mat-radio-button value="pfe">PFE</mat-radio-button>
+        </mat-radio-group>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Required skills</mat-label>
+          <input matInput formControlName="competences" placeholder="Angular, TypeScript, SQL" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Duration</mat-label>
+          <input matInput formControlName="duree" placeholder="3 months" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>City</mat-label>
+          <input matInput formControlName="ville" placeholder="Tunis" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Number of places</mat-label>
+          <input matInput type="number" formControlName="nb_places" min="1" />
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Deadline</mat-label>
+          <input matInput type="date" formControlName="date_limite" />
+        </mat-form-field>
+
+        @if (errorMessage) {
+          <p class="error">{{ errorMessage }}</p>
+        }
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
+          {{ saving ? 'Saving...' : (isEdit ? 'Save changes' : 'Publish offer') }}
+        </button>
+      </form>
+    }
+  </mat-card-content>
+</mat-card>
