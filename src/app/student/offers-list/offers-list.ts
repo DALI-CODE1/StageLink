@@ -8,6 +8,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { from } from 'rxjs';
 import { supabase } from '../../core/supabase.client';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Offer {
   id: string;
@@ -23,7 +24,7 @@ interface Offer {
 
 @Component({
   selector: 'app-offers-list',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,TranslatePipe],
   templateUrl: './offers-list.html',
   styleUrl: './offers-list.css'
 })
