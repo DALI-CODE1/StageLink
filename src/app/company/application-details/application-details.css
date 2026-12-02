@@ -23,3 +23,9 @@
 .error {
   color: var(--mat-sys-error);
 }
+
+
+.late {
+  color: red;
+  font-weight: bold;
+}

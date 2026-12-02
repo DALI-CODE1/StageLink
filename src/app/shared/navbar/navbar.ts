@@ -1,12 +1,32 @@
-import { Component } from '@angular/core';
-import { RouterLink } from '@angular/router';
-import { MatToolbarModule } from '@angular/material/toolbar';
+import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { Router, RouterLink } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
+import { MatToolbarModule } from '@angular/material/toolbar';
+import { AuthService, Profile } from '../../core/auth.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, MatToolbarModule, MatButtonModule],
+  imports: [RouterLink, MatButtonModule, MatToolbarModule],
   templateUrl: './navbar.html',
-  styleUrl: './navbar.css',
+  styleUrl: './navbar.css'
 })
-export class Navbar {}
+export class Navbar implements OnInit {
+  private auth = inject(AuthService);
+  private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
+
+  profile: Profile | null = null;
+
+  ngOnInit(): void {
+    this.auth.profile$.subscribe(p => {
+      this.profile = p;
+      this.cdr.detectChanges();
+    });
+  }
+
+  logout(): void {
+    this.auth.signOut().subscribe(() => {
+      this.router.navigate(['/login']);
+    });
+  }
+}

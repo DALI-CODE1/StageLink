@@ -16,6 +16,9 @@
         </mat-card-header>
         <mat-card-content>
           <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
+          @if (isLate(app)) {
+            <p class="late">Réponse en retard</p>
+          }
           <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
         </mat-card-content>
       </mat-card>
