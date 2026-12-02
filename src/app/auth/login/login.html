@@ -1,27 +1,27 @@
 <mat-card class="login-card">
   <mat-card-header>
-    <mat-card-title>Welcome back</mat-card-title>
-    <mat-card-subtitle>Login to StageLink</mat-card-subtitle>
+    <mat-card-title>{{ 'auth.welcomeBack' | translate }}</mat-card-title>
+    <mat-card-subtitle>{{ 'auth.loginSubtitle' | translate }}</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
+        <mat-label>{{ 'auth.email' | translate }}</mat-label>
         <input matInput type="email" formControlName="email" placeholder="you@example.com" />
         @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
-          <mat-error>Email is required</mat-error>
+          <mat-error>{{ 'auth.emailRequired' | translate }}</mat-error>
         }
         @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
-          <mat-error>Enter a valid email</mat-error>
+          <mat-error>{{ 'auth.emailValid' | translate }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Password</mat-label>
+        <mat-label>{{ 'auth.password' | translate }}</mat-label>
         <input matInput type="password" formControlName="password" />
         @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-          <mat-error>Password is required</mat-error>
+          <mat-error>{{ 'auth.passwordRequired' | translate }}</mat-error>
         }
       </mat-form-field>
 
@@ -30,13 +30,13 @@
       }
 
       <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
-        {{ loading ? 'Logging in...' : 'Login' }}
+        {{ loading ? ('auth.loggingIn' | translate) : ('auth.loginButton' | translate) }}
       </button>
     </form>
   </mat-card-content>
 
   <mat-card-actions>
-    <span>Don't have an account?</span>
-    <a mat-button routerLink="/register">Register</a>
+    <span>{{ 'auth.noAccount' | translate }}</span>
+    <a mat-button routerLink="/register">{{ 'nav.register' | translate }}</a>
   </mat-card-actions>
 </mat-card>
