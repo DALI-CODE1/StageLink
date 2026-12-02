@@ -7,6 +7,8 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { filter, take } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
+import { ChangeDetectorRef} from '@angular/core';
+
 
 @Component({
   selector: 'app-login',
@@ -18,6 +20,7 @@ export class Login {
   private fb = inject(FormBuilder);
   private auth = inject(AuthService);
   private router = inject(Router);
+  private cdr = inject(ChangeDetectorRef);
 
   loading = false;
   errorMessage = '';
@@ -39,6 +42,7 @@ export class Login {
         if (error) {
           this.loading = false;
           this.errorMessage = 'Invalid email or password.';
+          this.cdr.detectChanges();
           return;
         }
         this.auth.profile$.pipe(
@@ -58,6 +62,7 @@ export class Login {
       error: () => {
         this.loading = false;
         this.errorMessage = 'Something went wrong. Please try again.';
+        this.cdr.detectChanges();
       }
     });
   }
