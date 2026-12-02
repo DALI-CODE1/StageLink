@@ -1,11 +1,12 @@
 footer {
-  padding: 16px;
-  text-align: center;
-  color: #666;
-  border-top: 1px solid #e0e0e0;
-  background: #fafafa;
+    padding: 16px;
+    text-align: center;
+    color: #666;
+    border-top: 1px solid #e0e0e0;
+    background: var(--mat-sys-surface-container);
+    color: var(--mat-sys-on-surface);
 }
 
 footer p {
-  margin: 0;
+    margin: 0;
 }
