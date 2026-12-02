@@ -1,1 +1,63 @@
-<p>offers-list works!</p>
+<h2>Find your internship</h2>
+
+<form [formGroup]="filters" class="filters">
+  <mat-form-field appearance="outline">
+    <mat-label>Domain</mat-label>
+    <mat-select formControlName="domaine">
+      <mat-option value="">All domains</mat-option>
+      @for (d of domaines; track d) {
+        <mat-option [value]="d">{{ d }}</mat-option>
+      }
+    </mat-select>
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>City</mat-label>
+    <input matInput formControlName="ville" placeholder="Tunis" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Duration</mat-label>
+    <input matInput formControlName="duree" placeholder="3 months" />
+  </mat-form-field>
+
+  <mat-form-field appearance="outline">
+    <mat-label>Type</mat-label>
+    <mat-select formControlName="type">
+      <mat-option value="">All types</mat-option>
+      <mat-option value="stage">Stage</mat-option>
+      <mat-option value="pfe">PFE</mat-option>
+    </mat-select>
+  </mat-form-field>
+
+  <button mat-button type="button" (click)="clearFilters()">Clear</button>
+</form>
+
+@if (loading) {
+  <p>Loading offers...</p>
+} @else if (errorMessage) {
+  <p class="error">{{ errorMessage }}</p>
+} @else if (filteredOffers.length === 0) {
+  <p>No offers match your filters.</p>
+} @else {
+  <div class="offers-grid">
+    @for (offer of filteredOffers; track offer.id) {
+      <mat-card class="offer-card">
+        <mat-card-header>
+          <mat-card-title>{{ offer.titre }}</mat-card-title>
+          <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
+        </mat-card-header>
+        <mat-card-content>
+          <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
+          <p>{{ offer.nb_places }} place(s)</p>
+          @if (offer.date_limite) {
+            <p>Deadline: {{ offer.date_limite }}</p>
+          }
+        </mat-card-content>
+        <mat-card-actions>
+          <a mat-button [routerLink]="['/student/offers', offer.id]">View details</a>
+        </mat-card-actions>
+      </mat-card>
+    }
+  </div>
+}
