@@ -8,6 +8,7 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Offer {
   id: string;
@@ -39,6 +40,7 @@ interface Offer {
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    TranslatePipe
   ],
   templateUrl: "./offer-details.html",
   styleUrl: "./offer-details.css",
