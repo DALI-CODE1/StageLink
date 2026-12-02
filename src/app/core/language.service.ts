@@ -36,6 +36,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'common.delete': 'Supprimer',
     'common.edit': 'Modifier',
     'common.back': 'Retour',
+    'footer.text': '© 2026 StageLink — Trouvez votre stage, suivez vos candidatures.',
   },
   en: {
     'nav.offers': 'Offers',
@@ -70,6 +71,7 @@ const translations: Record<Lang, Record<string, string>> = {
     'common.delete': 'Delete',
     'common.edit': 'Edit',
     'common.back': 'Back',
+    'footer.text': '© 2026 StageLink — Find your internship, track your applications.',
   }
 };
 

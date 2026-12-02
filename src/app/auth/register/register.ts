@@ -12,7 +12,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-register',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatRadioModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatRadioModule,TranslatePipe],
   templateUrl: './register.html',
   styleUrl: './register.css'
 })
