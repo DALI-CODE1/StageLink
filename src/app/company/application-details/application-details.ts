@@ -6,6 +6,8 @@ import { MatCardModule } from "@angular/material/card";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { isLateApplication } from "../../core/late-check";
+import { LanguageService } from "../../core/language.service";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Application {
   id: string;
@@ -34,13 +36,14 @@ interface HistoryRow {
 
 @Component({
   selector: "app-application-details",
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule , TranslatePipe],
   templateUrl: "./application-details.html",
   styleUrl: "./application-details.css",
 })
 export class ApplicationDetails implements OnInit {
   private cdr = inject(ChangeDetectorRef);
   private route = inject(ActivatedRoute);
+  private lang = inject(LanguageService);
 
   loading = true;
   updating = false;
@@ -95,21 +98,16 @@ export class ApplicationDetails implements OnInit {
   }
 
   statusLabel(statut: string): string {
-    switch (statut) {
-      case "envoyee":
-        return "Sent";
-      case "vue":
-        return "Viewed";
-      case "entretien":
-        return "Interview";
-      case "acceptee":
-        return "Accepted";
-      case "refusee":
-        return "Rejected";
-      default:
-        return statut;
-    }
+    const map: Record<string, string> = {
+      envoyee: "apps.status.sent",
+      vue: "apps.status.viewed",
+      entretien: "apps.status.interview",
+      acceptee: "apps.status.accepted",
+      refusee: "apps.status.rejected",
+    };
+    return this.lang.t(map[statut] ?? statut);
   }
+
   isLate(): boolean {
     if (!this.application) {
       return false;
