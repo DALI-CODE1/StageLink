@@ -163,6 +163,10 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.blocked": "Bloquées",
     "admin.open": "Ouvertes",
     "admin.closed": "Fermées",
+    "admin.loadingCompanies": "Chargement des entreprises...",
+    "admin.noCompanies": "Aucune entreprise pour le moment.",
+    "admin.approve": "Approuver",
+    "admin.block": "Bloquer",
   },
   en: {
     "nav.offers": "Offers",
@@ -322,6 +326,10 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.blocked": "Blocked",
     "admin.open": "Open",
     "admin.closed": "Closed",
+    "admin.loadingCompanies": "Loading companies...",
+    "admin.noCompanies": "No companies yet.",
+    "admin.approve": "Approve",
+    "admin.block": "Block",
   },
 };
 
