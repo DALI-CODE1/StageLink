@@ -112,6 +112,13 @@ const translations: Record<Lang, Record<string, string>> = {
     "company.status.pending": "En attente d'approbation",
     "company.status.approved": "Approuvée",
     "company.status.blocked": "Bloquée",
+    "myOffers.title": "Mes offres",
+    "myOffers.new": "Nouvelle offre",
+    "myOffers.loading": "Chargement de vos offres...",
+    "myOffers.noOffers":
+      "Vous n’avez pas encore d’offre. Cliquez sur « Nouvelle offre » pour publier votre première offre.",
+    "myOffers.status": "Statut",
+    "myOffers.applications": "Candidatures",
   },
   en: {
     "nav.offers": "Offers",
@@ -220,6 +227,13 @@ const translations: Record<Lang, Record<string, string>> = {
     "company.status.pending": "Pending approval",
     "company.status.approved": "Approved",
     "company.status.blocked": "Blocked",
+    "myOffers.title": "My offers",
+    "myOffers.new": "New offer",
+    "myOffers.loading": "Loading your offers...",
+    "myOffers.noOffers":
+      'You have no offers yet. Click "New offer" to publish your first one.',
+    "myOffers.status": "Status",
+    "myOffers.applications": "Applications",
   },
 };
 
