@@ -6,3 +6,12 @@
   font-size: 14px;
   opacity: 0.9;
 }
+
+.logo-link { display: flex; align-items: center; }
+.logo { height: 42px; width: auto; display: block; }
+/* Light mode: show light logo, hide dark logo */
+.logo-dark { display: none; }
+
+/* Dark mode: show dark logo, hide light logo */
+.dark-theme .logo-light { display: none; }
+.dark-theme .logo-dark { display: block; }
