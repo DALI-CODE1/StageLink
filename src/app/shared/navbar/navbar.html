@@ -3,27 +3,31 @@
   <span class="spacer"></span>
 
   @if (!profile) {
-    <a mat-button routerLink="/login">Login</a>
-    <a mat-button routerLink="/register">Register</a>
+    <a mat-button routerLink="/login">{{ 'nav.login' | translate }}</a>
+    <a mat-button routerLink="/register">{{ 'nav.register' | translate }}</a>
   }
 
   @if (profile?.role === 'etudiant') {
-    <a mat-button routerLink="/student/offers">Offers</a>
-    <a mat-button routerLink="/student/applications">My applications</a>
-    <a mat-button routerLink="/student/profile">My profile</a>
+    <a mat-button routerLink="/student/offers">{{ 'nav.offers' | translate }}</a>
+    <a mat-button routerLink="/student/applications">{{ 'nav.myApplications' | translate }}</a>
+    <a mat-button routerLink="/student/profile">{{ 'nav.myProfile' | translate }}</a>
   }
 
   @if (profile?.role === 'entreprise') {
-    <a mat-button routerLink="/company/offers">My offers</a>
-    <a mat-button routerLink="/company/offers/new">New offer</a>
-    <a mat-button routerLink="/company/profile">My profile</a>
+    <a mat-button routerLink="/company/offers">{{ 'nav.myOffers' | translate }}</a>
+    <a mat-button routerLink="/company/offers/new">{{ 'nav.newOffer' | translate }}</a>
+    <a mat-button routerLink="/company/profile">{{ 'nav.myProfile' | translate }}</a>
   }
 
   @if (profile?.role === 'admin') {
-    <a mat-button routerLink="/admin/dashboard">Dashboard</a>
-    <a mat-button routerLink="/admin/companies">Companies</a>
-    <a mat-button routerLink="/admin/offers">Offers</a>
+    <a mat-button routerLink="/admin/dashboard">{{ 'nav.dashboard' | translate }}</a>
+    <a mat-button routerLink="/admin/companies">{{ 'nav.companies' | translate }}</a>
+    <a mat-button routerLink="/admin/offers">{{ 'nav.offers' | translate }}</a>
   }
+
+  <button mat-button (click)="lang.toggle()">
+    {{ lang.current() === 'fr' ? 'EN' : 'FR' }}
+  </button>
 
   <button mat-icon-button (click)="theme.toggle()" aria-label="Toggle dark mode">
     <mat-icon>{{ (theme.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
@@ -31,6 +35,6 @@
 
   @if (profile) {
     <span class="user-name">{{ profile.nom }}</span>
-    <button mat-button (click)="logout()">Logout</button>
+    <button mat-button (click)="logout()">{{ 'nav.logout' | translate }}</button>
   }
 </mat-toolbar>

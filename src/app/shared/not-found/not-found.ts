@@ -1,7 +1,8 @@
 import { Component } from '@angular/core';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
-  imports: [],
+  imports: [TranslatePipe],
   selector: 'app-not-found',
   styleUrl: './not-found.css',
   templateUrl: './not-found.html',

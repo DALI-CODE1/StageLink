@@ -1,14 +1,14 @@
 <div class="offers-header">
-  <h2>My offers</h2>
-  <a mat-raised-button color="primary" routerLink="/company/offers/new">New offer</a>
+  <h2>{{ 'myOffers.title' | translate }}</h2>
+  <a mat-raised-button color="primary" routerLink="/company/offers/new">{{ 'myOffers.new' | translate }}</a>
 </div>
 
 @if (loading) {
-  <p>Loading your offers...</p>
+  <p>{{ 'myOffers.loading' | translate }}</p>
 } @else if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 } @else if (offers.length === 0) {
-  <p>You have no offers yet. Click "New offer" to publish your first one.</p>
+  <p>{{ 'myOffers.noOffers' | translate }}</p>
 } @else {
   <div class="offers-grid">
     @for (offer of offers; track offer.id) {
@@ -18,16 +18,16 @@
           <mat-card-subtitle>{{ offer.domaine }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.nb_places }} place(s)</p>
-          <p>Status: {{ offer.statut }}</p>
+          <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.nb_places }} {{ 'offers.places' | translate }}</p>
+          <p>{{ 'myOffers.status' | translate }}: {{ offer.statut }}</p>
           @if (offer.date_limite) {
-            <p>Deadline: {{ offer.date_limite }}</p>
+            <p>{{ 'offers.deadline' | translate }}: {{ offer.date_limite }}</p>
           }
         </mat-card-content>
         <mat-card-actions>
-          <a mat-button [routerLink]="['/company/offers', offer.id, 'edit']">Edit</a>
-          <a mat-button [routerLink]="['/company/offers', offer.id, 'applications']">Applications</a>
-          <button mat-button color="warn" (click)="deleteOffer(offer.id)">Delete</button>
+          <a mat-button [routerLink]="['/company/offers', offer.id, 'edit']">{{ 'common.edit' | translate }}</a>
+          <a mat-button [routerLink]="['/company/offers', offer.id, 'applications']">{{ 'myOffers.applications' | translate }}</a>
+          <button mat-button color="warn" (click)="deleteOffer(offer.id)">{{ 'common.delete' | translate }}</button>
         </mat-card-actions>
       </mat-card>
     }

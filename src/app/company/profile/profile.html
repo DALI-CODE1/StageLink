@@ -1,27 +1,27 @@
 <mat-card class="profile-card">
   <mat-card-header>
-    <mat-card-title>Company profile</mat-card-title>
+    <mat-card-title>{{ 'company.title' | translate }}</mat-card-title>
     <mat-card-subtitle>
       @if (statut) {
-        Status: {{ statutLabel() }}
+        {{ 'company.statusLabel' | translate }}: {{ statutLabel() }}
       } @else {
-        Tell students about your company
+        {{ 'company.subtitle' | translate }}
       }
     </mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
     @if (loading) {
-      <p>Loading your profile...</p>
+      <p>{{ 'company.loading' | translate }}</p>
     } @else {
       <form [formGroup]="form" (ngSubmit)="save()">
         <mat-form-field appearance="outline">
-          <mat-label>Company name</mat-label>
+          <mat-label>{{ 'company.name' | translate }}</mat-label>
           <input matInput formControlName="nom" />
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Sector</mat-label>
+          <mat-label>{{ 'company.sector' | translate }}</mat-label>
           <mat-select formControlName="secteur">
             @for (s of secteurs; track s) {
               <mat-option [value]="s">{{ s }}</mat-option>
@@ -30,12 +30,12 @@
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>Description</mat-label>
+          <mat-label>{{ 'company.description' | translate }}</mat-label>
           <textarea matInput formControlName="description" rows="4"></textarea>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
-          <mat-label>City</mat-label>
+          <mat-label>{{ 'company.city' | translate }}</mat-label>
           <input matInput formControlName="ville" placeholder="Tunis" />
         </mat-form-field>
 
@@ -47,7 +47,7 @@
         }
 
         <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
-          {{ saving ? 'Saving...' : 'Save profile' }}
+          {{ saving ? ('company.saving' | translate) : ('company.save' | translate) }}
         </button>
       </form>
     }

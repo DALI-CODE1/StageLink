@@ -4,6 +4,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
 import { from } from 'rxjs';
 import { supabase } from '../../core/supabase.client';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Offer {
   id: string;
@@ -19,7 +20,7 @@ interface Offer {
 
 @Component({
   selector: 'app-my-offers',
-  imports: [RouterLink, MatButtonModule, MatCardModule],
+  imports: [RouterLink, MatButtonModule, MatCardModule , TranslatePipe],
   templateUrl: './my-offers.html',
   styleUrl: './my-offers.css'
 })

@@ -1,44 +1,44 @@
 <mat-card class="register-card">
   <mat-card-header>
-    <mat-card-title>Create your account</mat-card-title>
-    <mat-card-subtitle>Find your internship, or post your offers</mat-card-subtitle>
+    <mat-card-title>{{ 'auth.createAccountTitle' | translate }}</mat-card-title>
+    <mat-card-subtitle>{{ 'auth.registerSubtitle' | translate }}</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
     <form [formGroup]="form" (ngSubmit)="submit()">
       <mat-form-field appearance="outline">
-        <mat-label>Name</mat-label>
+        <mat-label>{{ 'auth.name' | translate }}</mat-label>
         <input matInput formControlName="nom" placeholder="Your name or company name" />
         @if (form.get('nom')?.hasError('required') && form.get('nom')?.touched) {
-          <mat-error>Name is required</mat-error>
+          <mat-error>{{ 'auth.nameRequired' | translate }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Email</mat-label>
+        <mat-label>{{ 'auth.email' | translate }}</mat-label>
         <input matInput type="email" formControlName="email" placeholder="you@example.com" />
         @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
-          <mat-error>Email is required</mat-error>
+          <mat-error>{{ 'auth.emailRequired' | translate }}</mat-error>
         }
         @if (form.get('email')?.hasError('email') && form.get('email')?.touched) {
-          <mat-error>Enter a valid email</mat-error>
+          <mat-error>{{ 'auth.emailValid' | translate }}</mat-error>
         }
       </mat-form-field>
 
       <mat-form-field appearance="outline">
-        <mat-label>Password</mat-label>
+        <mat-label>{{ 'auth.password' | translate }}</mat-label>
         <input matInput type="password" formControlName="password" />
         @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
-          <mat-error>Password is required</mat-error>
+          <mat-error>{{ 'auth.passwordRequired' | translate }}</mat-error>
         }
         @if (form.get('password')?.hasError('minlength') && form.get('password')?.touched) {
-          <mat-error>Password must be at least 6 characters</mat-error>
+          <mat-error>{{ 'auth.passwordMin' | translate }}</mat-error>
         }
       </mat-form-field>
 
       <mat-radio-group formControlName="role" aria-label="I am a">
-        <mat-radio-button value="etudiant">Student</mat-radio-button>
-        <mat-radio-button value="entreprise">Company</mat-radio-button>
+        <mat-radio-button value="etudiant">{{ 'auth.student' | translate }}</mat-radio-button>
+        <mat-radio-button value="entreprise">{{ 'auth.company' | translate }}</mat-radio-button>
       </mat-radio-group>
 
       @if (errorMessage) {
@@ -46,13 +46,13 @@
       }
 
       <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
-        {{ loading ? 'Creating account...' : 'Create account' }}
+        {{ loading ? ('auth.creatingAccount' | translate) : ('auth.createAccountButton' | translate) }}
       </button>
     </form>
   </mat-card-content>
 
   <mat-card-actions>
-    <span>Already have an account?</span>
-    <a mat-button routerLink="/login">Login</a>
+    <span>{{ 'auth.alreadyHaveAccount' | translate }}</span>
+    <a mat-button routerLink="/login">{{ 'nav.login' | translate }}</a>
   </mat-card-actions>
 </mat-card>

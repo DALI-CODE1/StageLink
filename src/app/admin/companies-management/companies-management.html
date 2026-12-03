@@ -1,11 +1,11 @@
-<h2>Companies</h2>
+<h2>{{ 'admin.companies' | translate }}</h2>
 
 @if (loading) {
-  <p>Loading companies...</p>
+  <p>{{ 'admin.loadingCompanies' | translate }}</p>
 } @else if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 } @else if (companies.length === 0) {
-  <p>No companies yet.</p>
+  <p>{{ 'admin.noCompanies' | translate }}</p>
 } @else {
   <div class="companies-list">
     @for (company of companies; track company.id) {
@@ -15,14 +15,14 @@
           <mat-card-subtitle>{{ company.secteur }} - {{ company.ville }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>Status: <strong>{{ statusLabel(company.statut) }}</strong></p>
+          <p>{{ 'company.statusLabel' | translate }}: <strong>{{ statusLabel(company.statut) }}</strong></p>
         </mat-card-content>
         <mat-card-actions>
           @if (company.statut !== 'approuvee') {
-            <button mat-raised-button color="primary" (click)="changeStatus(company, 'approuvee')" [disabled]="updating">Approve</button>
+            <button mat-raised-button color="primary" (click)="changeStatus(company, 'approuvee')" [disabled]="updating">{{ 'admin.approve' | translate }}</button>
           }
           @if (company.statut !== 'bloquee') {
-            <button mat-raised-button color="warn" (click)="changeStatus(company, 'bloquee')" [disabled]="updating">Block</button>
+            <button mat-raised-button color="warn" (click)="changeStatus(company, 'bloquee')" [disabled]="updating">{{ 'admin.block' | translate }}</button>
           }
         </mat-card-actions>
       </mat-card>

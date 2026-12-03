@@ -1,35 +1,35 @@
-<h2>Dashboard</h2>
+<h2>{{ 'admin.dashboardTitle' | translate }}</h2>
 
 @if (loading) {
-  <p>Loading statistics...</p>
+  <p>{{ 'admin.loadingStats' | translate }}</p>
 } @else if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 } @else {
   <div class="stats-grid">
     <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>Students</mat-card-title></mat-card-header>
+      <mat-card-header><mat-card-title>{{ 'admin.students' | translate }}</mat-card-title></mat-card-header>
       <mat-card-content><p class="stat-number">{{ students }}</p></mat-card-content>
     </mat-card>
     <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>Companies</mat-card-title></mat-card-header>
+      <mat-card-header><mat-card-title>{{ 'admin.companies' | translate }}</mat-card-title></mat-card-header>
       <mat-card-content>
         <p class="stat-number">{{ companies }}</p>
-        <p>Pending: {{ companiesPending }} - Approved: {{ companiesApproved }} - Blocked: {{ companiesBlocked }}</p>
+        <p>{{ 'admin.pending' | translate }}: {{ companiesPending }} - {{ 'admin.approved' | translate }}: {{ companiesApproved }} - {{ 'admin.blocked' | translate }}: {{ companiesBlocked }}</p>
       </mat-card-content>
     </mat-card>
     <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>Offers</mat-card-title></mat-card-header>
+      <mat-card-header><mat-card-title>{{ 'admin.offers' | translate }}</mat-card-title></mat-card-header>
       <mat-card-content>
         <p class="stat-number">{{ offers }}</p>
-        <p>Open: {{ offersOpen }} - Closed: {{ offersClosed }}</p>
+        <p>{{ 'admin.open' | translate }}: {{ offersOpen }} - {{ 'admin.closed' | translate }}: {{ offersClosed }}</p>
       </mat-card-content>
     </mat-card>
     <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>Applications</mat-card-title></mat-card-header>
+      <mat-card-header><mat-card-title>{{ 'admin.applications' | translate }}</mat-card-title></mat-card-header>
       <mat-card-content>
         <p class="stat-number">{{ applications }}</p>
-        <p>Sent: {{ appSent }} - Viewed: {{ appViewed }} - Interview: {{ appInterview }}</p>
-        <p>Accepted: {{ appAccepted }} - Rejected: {{ appRejected }}</p>
+        <p>{{ 'apps.status.sent' | translate }}: {{ appSent }} - {{ 'apps.status.viewed' | translate }}: {{ appViewed }} - {{ 'apps.status.interview' | translate }}: {{ appInterview }}</p>
+        <p>{{ 'apps.status.accepted' | translate }}: {{ appAccepted }} - {{ 'apps.status.rejected' | translate }}: {{ appRejected }}</p>
       </mat-card-content>
     </mat-card>
   </div>

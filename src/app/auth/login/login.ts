@@ -8,11 +8,11 @@ import { MatInputModule } from '@angular/material/input';
 import { filter, take } from 'rxjs';
 import { AuthService } from '../../core/auth.service';
 import { ChangeDetectorRef} from '@angular/core';
-
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-login',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule],
+  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule,TranslatePipe],
   templateUrl: './login.html',
   styleUrl: './login.css'
 })

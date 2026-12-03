@@ -8,6 +8,7 @@ import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Offer {
   id: string;
@@ -39,6 +40,7 @@ interface Offer {
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    TranslatePipe
   ],
   templateUrl: "./offer-details.html",
   styleUrl: "./offer-details.css",
@@ -81,8 +83,6 @@ export class OfferDetails implements OnInit {
     );
   }
 
-
-  
   matchedSkills(): string[] {
     if (!this.offer) {
       return [];
@@ -147,6 +147,7 @@ export class OfferDetails implements OnInit {
                 .maybeSingle(),
             ).subscribe({
               next: ({ data: profile }) => {
+                this.cvUrl = profile?.cv_url ?? '';
                 this.studentSkills = profile?.competences ?? [];
                 from(
                   supabase

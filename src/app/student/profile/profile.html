@@ -1,16 +1,16 @@
 <mat-card class="profile-card">
     <mat-card-header>
-        <mat-card-title>My profile</mat-card-title>
-        <mat-card-subtitle>Your details help companies find you</mat-card-subtitle>
+        <mat-card-title>{{ 'profile.title' | translate }}</mat-card-title>
+        <mat-card-subtitle>{{ 'profile.subtitle' | translate }}</mat-card-subtitle>
     </mat-card-header>
 
     <mat-card-content>
         @if (loading) {
-        <p>Loading your profile...</p>
+        <p>{{ 'profile.loading' | translate }}</p>
         } @else {
         <form [formGroup]="form" (ngSubmit)="save()">
             <mat-form-field appearance="outline">
-                <mat-label>Specialty</mat-label>
+                <mat-label>{{ 'profile.specialty' | translate }}</mat-label>
                 <mat-select formControlName="specialite">
                     @for (s of specialites; track s) {
                     <mat-option [value]="s">{{ s }}</mat-option>
@@ -19,7 +19,7 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-                <mat-label>Level</mat-label>
+                <mat-label>{{ 'profile.level' | translate }}</mat-label>
                 <mat-select formControlName="niveau">
                     @for (n of niveaux; track n) {
                     <mat-option [value]="n">{{ n }}</mat-option>
@@ -28,13 +28,13 @@
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-                <mat-label>Skills</mat-label>
+                <mat-label>{{ 'profile.skills' | translate }}</mat-label>
                 <input matInput formControlName="competences" placeholder="Angular, TypeScript, SQL" />
-                <mat-hint>Separate skills with a comma</mat-hint>
+                <mat-hint>{{ 'profile.skillsHint' | translate }}</mat-hint>
             </mat-form-field>
 
             <mat-form-field appearance="outline">
-                <mat-label>City</mat-label>
+                <mat-label>{{ 'profile.city' | translate }}</mat-label>
                 <input matInput formControlName="ville" placeholder="Tunis" />
             </mat-form-field>
 
@@ -46,17 +46,17 @@
             }
 
             <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
-                {{ saving ? 'Saving...' : 'Save profile' }}
+                {{ saving ? ('profile.saving' | translate) : ('profile.save' | translate) }}
             </button>
 
             <div class="cv-section">
-                <label>CV (PDF)</label>
+                <label>{{ 'profile.cv' | translate }}</label>
                 <input type="file" accept="application/pdf" (change)="onCvSelected($event)" />
                 @if (uploadingCv) {
-                <p>Uploading CV...</p>
+                <p>{{ 'profile.uploadingCv' | translate }}</p>
                 }
                 @if (cvUrl) {
-                <a [href]="cvUrl" target="_blank">View my CV</a>
+                <a [href]="cvUrl" target="_blank">{{ 'profile.viewCv' | translate }}</a>
                 }
             </div>
 

@@ -1,8 +1,10 @@
-import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
-import { from } from 'rxjs';
-import { supabase } from '../../core/supabase.client';
+import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { MatButtonModule } from "@angular/material/button";
+import { MatCardModule } from "@angular/material/card";
+import { from } from "rxjs";
+import { supabase } from "../../core/supabase.client";
+import { LanguageService } from "../../core/language.service";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 interface Offer {
   id: string;
@@ -15,21 +17,27 @@ interface Offer {
 }
 
 @Component({
-  selector: 'app-offers-management',
-  imports: [MatButtonModule, MatCardModule],
-  templateUrl: './offers-management.html',
-  styleUrl: './offers-management.css'
+  selector: "app-offers-management",
+  imports: [MatButtonModule, MatCardModule , TranslatePipe],
+  templateUrl: "./offers-management.html",
+  styleUrl: "./offers-management.css",
 })
 export class OffersManagement implements OnInit {
   private cdr = inject(ChangeDetectorRef);
+  private lang = inject(LanguageService);
 
   loading = true;
   updating = false;
-  errorMessage = '';
+  errorMessage = "";
   offers: Offer[] = [];
 
   ngOnInit(): void {
-    from(supabase.from('offers').select('*, companies(nom)').order('created_at', { ascending: false })).subscribe({
+    from(
+      supabase
+        .from("offers")
+        .select("*, companies(nom)")
+        .order("created_at", { ascending: false }),
+    ).subscribe({
       next: ({ data, error }) => {
         this.loading = false;
         if (error) {
@@ -38,20 +46,26 @@ export class OffersManagement implements OnInit {
           this.offers = (data ?? []) as Offer[];
         }
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
   statusLabel(statut: string): string {
-    return statut === 'fermee' ? 'Closed' : 'Open';
+    const map: Record<string, string> = {
+      ouverte: "admin.open",
+      fermee: "admin.closed",
+    };
+    return this.lang.t(map[statut] ?? statut);
   }
 
   closeOffer(offer: Offer): void {
-    if (this.updating || offer.statut === 'fermee') {
+    if (this.updating || offer.statut === "fermee") {
       return;
     }
     this.updating = true;
-    from(supabase.from('offers').update({ statut: 'fermee' }).eq('id', offer.id)).subscribe({
+    from(
+      supabase.from("offers").update({ statut: "fermee" }).eq("id", offer.id),
+    ).subscribe({
       next: ({ error }) => {
         this.updating = false;
         if (error) {
@@ -59,18 +73,21 @@ export class OffersManagement implements OnInit {
           this.cdr.detectChanges();
           return;
         }
-        offer.statut = 'fermee';
+        offer.statut = "fermee";
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 
   deleteOffer(offer: Offer): void {
-    if (this.updating || !confirm('Delete this offer? This cannot be undone.')) {
+    if (
+      this.updating ||
+      !confirm("Delete this offer? This cannot be undone.")
+    ) {
       return;
     }
     this.updating = true;
-    from(supabase.from('offers').delete().eq('id', offer.id)).subscribe({
+    from(supabase.from("offers").delete().eq("id", offer.id)).subscribe({
       next: ({ error }) => {
         this.updating = false;
         if (error) {
@@ -78,9 +95,9 @@ export class OffersManagement implements OnInit {
           this.cdr.detectChanges();
           return;
         }
-        this.offers = this.offers.filter(o => o.id !== offer.id);
+        this.offers = this.offers.filter((o) => o.id !== offer.id);
         this.cdr.detectChanges();
-      }
+      },
     });
   }
 }
