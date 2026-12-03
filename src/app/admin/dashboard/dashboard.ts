@@ -2,10 +2,11 @@ import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
 import { MatCardModule } from '@angular/material/card';
 import { from, Observable } from 'rxjs';
 import { supabase } from '../../core/supabase.client';
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [MatCardModule],
+  imports: [MatCardModule ,TranslatePipe ],
   templateUrl: './dashboard.html',
   styleUrl: './dashboard.css'
 })
