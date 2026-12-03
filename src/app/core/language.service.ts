@@ -170,6 +170,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.loadingOffers": "Chargement des offres...",
     "admin.noOffers": "Aucune offre pour le moment.",
     "admin.close": "Fermer",
+    'notFound.text': 'Page non trouvée.',
   },
   en: {
     "nav.offers": "Offers",
@@ -336,6 +337,7 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.loadingOffers": "Loading offers...",
     "admin.noOffers": "No offers yet.",
     "admin.close": "Close",
+    'notFound.text': 'Page not found.',
   },
 };
 
