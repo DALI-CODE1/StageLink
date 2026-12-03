@@ -41,7 +41,7 @@ export class Login {
       next: ({ error }) => {
         if (error) {
           this.loading = false;
-          this.errorMessage = 'Invalid email or password.';
+          this.errorMessage = 'auth.loginFailed';
           this.cdr.detectChanges();
           return;
         }
@@ -61,7 +61,7 @@ export class Login {
       },
       error: () => {
         this.loading = false;
-        this.errorMessage = 'Something went wrong. Please try again.';
+        this.errorMessage = 'auth.loginUnexpected';
         this.cdr.detectChanges();
       }
     });

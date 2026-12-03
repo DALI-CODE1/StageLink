@@ -42,7 +42,7 @@ export class Register {
       next: ({ error }) => {
         this.loading = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = 'auth.registerError';
           return;
         }
         if (role === 'entreprise') {
@@ -53,7 +53,7 @@ export class Register {
       },
       error: () => {
         this.loading = false;
-        this.errorMessage = 'Something went wrong. Please try again.';
+        this.errorMessage = 'auth.registerError';
       }
     });
   }

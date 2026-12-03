@@ -1,14 +1,16 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
+import { MatButtonModule } from '@angular/material/button';
 import { MatCardModule } from '@angular/material/card';
+import { MatIconModule } from '@angular/material/icon';
 import { from, Observable } from 'rxjs';
 import { supabase } from '../../core/supabase.client';
 import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: 'app-dashboard',
-  imports: [MatCardModule ,TranslatePipe ],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
   templateUrl: './dashboard.html',
-  styleUrl: './dashboard.css'
+  styleUrl: './dashboard.css',
 })
 export class Dashboard implements OnInit {
   private cdr = inject(ChangeDetectorRef);
@@ -35,6 +37,17 @@ export class Dashboard implements OnInit {
   private total = 14;
 
   ngOnInit(): void {
+    this.loadStats();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.errorMessage = '';
+    this.loaded = 0;
+    this.loadStats();
+  }
+
+  private loadStats(): void {
     this.loadCount('profiles', 'role', 'etudiant', (n) => this.students = n);
     this.loadCount('companies', null, null, (n) => this.companies = n);
     this.loadCount('companies', 'statut', 'en_attente', (n) => this.companiesPending = n);
@@ -59,16 +72,24 @@ export class Dashboard implements OnInit {
     (from(query) as Observable<{ count: number | null; error: { message: string } | null }>).subscribe({
       next: ({ count, error }) => {
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = 'admin.statsLoadError';
         } else {
           set(count ?? 0);
         }
-        this.loaded++;
-        if (this.loaded === this.total) {
-          this.loading = false;
-        }
-        this.cdr.detectChanges();
-      }
+        this.finishCount();
+      },
+      error: () => {
+        this.errorMessage = 'admin.statsLoadError';
+        this.finishCount();
+      },
     });
+  }
+
+  private finishCount(): void {
+    this.loaded++;
+    if (this.loaded === this.total) {
+      this.loading = false;
+    }
+    this.cdr.detectChanges();
   }
 }

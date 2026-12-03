@@ -1,27 +1,117 @@
-<a mat-button routerLink="/company/offers">{{ 'compApps.backToOffers' | translate }}</a>
+<a mat-button class="back-link" routerLink="/company/offers">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  {{ 'compApps.backToOffers' | translate }}
+</a>
 
-<h2>{{ 'compApps.title' | translate }} @if (offerTitle) { {{ 'compApps.for' | translate }} "{{ offerTitle }}" }</h2>
+<header class="page-heading">
+  <h1>{{ 'compApps.title' | translate }}</h1>
+  @if (offerTitle) {
+    <p>
+      {{ 'compApps.for' | translate }}
+      <strong>{{ offerTitle }}</strong>
+    </p>
+  }
+</header>
 
 @if (loading) {
-  <p>{{ 'compApps.loading' | translate }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'compApps.loading' | translate">
+    <div class="applications-grid" aria-hidden="true">
+      @for (item of [1, 2, 3]; track item) {
+        <mat-card class="application-skeleton">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line skeleton-subtitle"></span>
+          <span class="skeleton-line skeleton-detail"></span>
+        </mat-card>
+      }
+    </div>
+  </section>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+      {{ 'compApps.retry' | translate }}
+    </button>
+  </section>
 } @else if (applications.length === 0) {
-  <p>{{ 'compApps.noApps' | translate }}</p>
+  <section class="state-panel empty-state">
+    <mat-icon aria-hidden="true">inbox</mat-icon>
+    <p>{{ 'compApps.noApps' | translate }}</p>
+    <a mat-button routerLink="/company/offers">
+      {{ 'compApps.backToOffers' | translate }}
+    </a>
+  </section>
 } @else {
-  <div class="applications-list">
+  <div class="desktop-table">
+    <table [attr.aria-label]="'compApps.title' | translate">
+      <thead>
+        <tr>
+          <th scope="col">{{ 'auth.name' | translate }}</th>
+          <th scope="col">{{ 'auth.email' | translate }}</th>
+          <th scope="col">{{ 'apps.statusLabel' | translate }}</th>
+          <th scope="col">{{ 'apps.sentOn' | translate }}</th>
+          <th scope="col"><span class="visually-hidden">{{ 'compApps.viewApplication' | translate }}</span></th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (app of applications; track app.id) {
+          <tr>
+            <td class="student-name">{{ app.profiles?.nom }}</td>
+            <td>{{ app.profiles?.email }}</td>
+            <td>
+              <span
+                class="status-badge"
+                [class.status-sent]="app.statut === 'envoyee'"
+                [class.status-viewed]="app.statut === 'vue'"
+                [class.status-interview]="app.statut === 'entretien'"
+                [class.status-accepted]="app.statut === 'acceptee'"
+                [class.status-rejected]="app.statut === 'refusee'"
+              >
+                {{ statusLabel(app.statut) }}
+              </span>
+            </td>
+            <td><time [attr.datetime]="app.created_at">{{ app.created_at | date:'mediumDate' }}</time></td>
+            <td>
+              <a mat-flat-button color="primary" [routerLink]="['/company/applications', app.id]">
+                {{ 'compApps.viewApplication' | translate }}
+              </a>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+
+  <div class="mobile-cards">
     @for (app of applications; track app.id) {
       <mat-card class="application-card">
         <mat-card-header>
-          <mat-card-title>{{ app.profiles?.nom }}</mat-card-title>
+          <h2 mat-card-title>{{ app.profiles?.nom }}</h2>
           <mat-card-subtitle>{{ app.profiles?.email }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>{{ 'apps.statusLabel' | translate }}: <strong>{{ statusLabel(app.statut) }}</strong></p>
-          <p>{{ 'apps.sentOn' | translate }}: {{ app.created_at | date:'mediumDate' }}</p>
+          <div class="application-meta">
+            <span class="meta-label">{{ 'apps.statusLabel' | translate }}</span>
+            <span
+              class="status-badge"
+              [class.status-sent]="app.statut === 'envoyee'"
+              [class.status-viewed]="app.statut === 'vue'"
+              [class.status-interview]="app.statut === 'entretien'"
+              [class.status-accepted]="app.statut === 'acceptee'"
+              [class.status-rejected]="app.statut === 'refusee'"
+            >
+              {{ statusLabel(app.statut) }}
+            </span>
+          </div>
+          <div class="application-meta">
+            <span class="meta-label">{{ 'apps.sentOn' | translate }}</span>
+            <time [attr.datetime]="app.created_at">{{ app.created_at | date:'mediumDate' }}</time>
+          </div>
         </mat-card-content>
         <mat-card-actions>
-          <a mat-button [routerLink]="['/company/applications', app.id]">{{ 'compApps.viewApplication' | translate }}</a>
+          <a mat-flat-button color="primary" [routerLink]="['/company/applications', app.id]">
+            {{ 'compApps.viewApplication' | translate }}
+          </a>
         </mat-card-actions>
       </mat-card>
     }

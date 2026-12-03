@@ -1,12 +1,14 @@
 footer {
-    padding: 16px;
-    text-align: center;
-    color: #666;
-    border-top: 1px solid #e0e0e0;
-    background: var(--mat-sys-surface-container);
-    color: var(--mat-sys-on-surface);
+  border-top: 1px solid var(--sl-color-border);
+  background-color: var(--sl-color-surface);
+  color: var(--sl-color-text-muted);
 }
 
 footer p {
-    margin: 0;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: var(--sl-space-6) var(--sl-space-4);
+  font-size: var(--sl-type-caption);
+  line-height: 1.5;
+  text-align: center;
 }

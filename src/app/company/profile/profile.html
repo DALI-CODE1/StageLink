@@ -1,52 +1,94 @@
 <mat-card class="profile-card">
   <mat-card-header>
-    <mat-card-title>{{ 'company.title' | translate }}</mat-card-title>
-    <mat-card-subtitle>
-      @if (statut) {
-        {{ 'company.statusLabel' | translate }}: {{ statutLabel() }}
-      } @else {
-        {{ 'company.subtitle' | translate }}
-      }
-    </mat-card-subtitle>
+    <h1 mat-card-title>{{ 'company.title' | translate }}</h1>
+    <mat-card-subtitle>{{ 'company.subtitle' | translate }}</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
     @if (loading) {
-      <p>{{ 'company.loading' | translate }}</p>
+      <section class="loading-state" role="status" [attr.aria-label]="'company.loading' | translate">
+        <div class="profile-skeleton" aria-hidden="true">
+          @for (item of [1, 2, 3, 4]; track item) {
+            <span class="skeleton-field"></span>
+          }
+          <span class="skeleton-action"></span>
+        </div>
+      </section>
+    } @else if (loadError) {
+      <section class="state-panel error-state" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ errorMessage | translate }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+          {{ 'company.retry' | translate }}
+        </button>
+      </section>
     } @else {
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'company.name' | translate }}</mat-label>
-          <input matInput formControlName="nom" />
-        </mat-form-field>
+      @if (statut) {
+        <div class="status-row">
+          <span>{{ 'company.statusLabel' | translate }}</span>
+          <span
+            class="status-badge"
+            [class.status-pending]="statut === 'en_attente'"
+            [class.status-approved]="statut === 'approuvee'"
+            [class.status-blocked]="statut === 'bloquee'"
+          >
+            {{ statutLabel() }}
+          </span>
+        </div>
+      }
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'company.sector' | translate }}</mat-label>
-          <mat-select formControlName="secteur">
-            @for (s of secteurs; track s) {
-              <mat-option [value]="s">{{ s }}</mat-option>
+      <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="saving">
+        <div class="profile-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'company.name' | translate }}</mat-label>
+            <input matInput id="company-name" formControlName="nom" autocomplete="organization" />
+            @if (form.get('nom')?.hasError('required') && form.get('nom')?.touched) {
+              <mat-error>{{ 'company.nameRequired' | translate }}</mat-error>
             }
-          </mat-select>
-        </mat-form-field>
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'company.description' | translate }}</mat-label>
-          <textarea matInput formControlName="description" rows="4"></textarea>
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'company.sector' | translate }}</mat-label>
+            <mat-select formControlName="secteur">
+              @for (sector of secteurs; track sector.value) {
+                <mat-option [value]="sector.value">
+                  {{ sector.label | translate }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.get('secteur')?.hasError('required') && form.get('secteur')?.touched) {
+              <mat-error>{{ 'company.sectorRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'company.city' | translate }}</mat-label>
-          <input matInput formControlName="ville" placeholder="Tunis" />
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="description-field">
+            <mat-label>{{ 'company.description' | translate }}</mat-label>
+            <textarea matInput id="company-description" formControlName="description" rows="5"></textarea>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'company.city' | translate }}</mat-label>
+            <input matInput id="company-city" formControlName="ville" autocomplete="address-level2" />
+            @if (form.get('ville')?.hasError('required') && form.get('ville')?.touched) {
+              <mat-error>{{ 'company.cityRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+        </div>
 
         @if (savedMessage) {
-          <p class="saved">{{ savedMessage }}</p>
+          <p class="feedback saved" role="status">{{ savedMessage | translate }}</p>
         }
         @if (errorMessage) {
-          <p class="error">{{ errorMessage }}</p>
+          <p class="feedback error" role="alert">{{ errorMessage | translate }}</p>
         }
 
-        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || saving"
+          [attr.aria-busy]="saving"
+        >
           {{ saving ? ('company.saving' | translate) : ('company.save' | translate) }}
         </button>
       </form>

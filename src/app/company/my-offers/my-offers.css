@@ -1,25 +1,259 @@
-.offers-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 16px;
+:host {
+  display: block;
 }
 
-.offers-header h2 {
+.page-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sl-space-4);
+  margin-bottom: var(--sl-space-6);
+}
+
+.page-heading h1 {
   margin: 0;
+  color: var(--sl-color-text);
+  font-size: var(--sl-type-title);
+  line-height: 1.2;
+}
+
+.page-heading a {
+  min-height: 44px;
+}
+
+.feedback {
+  margin: 0 0 var(--sl-space-4);
+}
+
+.saved {
+  color: var(--sl-color-success);
 }
 
 .offers-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 320px), 1fr));
+  align-items: stretch;
+  gap: var(--sl-space-4);
+}
+
+.offer-card {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  border: 1px solid var(--sl-color-border);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-color-surface);
+  color: var(--sl-color-text);
+  box-shadow: var(--sl-shadow-sm);
+  transition:
+    box-shadow 160ms ease,
+    transform 160ms ease;
+}
+
+.offer-card:hover {
+  box-shadow: var(--sl-shadow-md);
+  transform: translateY(-2px);
+}
+
+.offer-card mat-card-header {
+  padding: var(--sl-space-4) var(--sl-space-4) 0;
+}
+
+.offer-card mat-card-title {
+  overflow-wrap: anywhere;
+  color: var(--sl-color-text);
+  font-size: var(--sl-type-section);
+  line-height: 1.35;
+}
+
+.offer-card mat-card-subtitle {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2);
+  margin-top: var(--sl-space-2);
+  color: var(--sl-color-text-muted);
+}
+
+.separator {
+  width: 4px;
+  height: 4px;
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-color-text-muted);
+}
+
+.offer-card mat-card-content {
+  flex: 1;
+  padding: var(--sl-space-4);
+}
+
+.offer-meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sl-space-2) var(--sl-space-4);
+  color: var(--sl-color-text-muted);
+}
+
+.offer-meta span {
+  display: inline-flex;
+  min-height: 28px;
+  align-items: center;
+  gap: var(--sl-space-1);
+}
+
+.offer-meta mat-icon {
+  width: 18px;
+  height: 18px;
+  color: var(--sl-color-primary);
+  font-size: 18px;
+}
+
+.offer-status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sl-space-2);
+  margin: var(--sl-space-4) 0 0;
+  color: var(--sl-color-text-muted);
+}
+
+.status-badge {
+  display: inline-flex;
+  min-height: 32px;
+  align-items: center;
+  padding: var(--sl-space-1) var(--sl-space-2);
+  border-radius: var(--sl-radius-sm);
+  font-size: var(--sl-type-caption);
+  font-weight: 600;
+}
+
+.status-open {
+  background-color: color-mix(in srgb, var(--sl-color-success) 14%, var(--sl-color-surface));
+  color: var(--sl-color-success);
+}
+
+.status-closed {
+  background-color: var(--sl-color-background);
+  color: var(--sl-color-text-muted);
+}
+
+.deadline {
+  margin: var(--sl-space-3) 0 0;
+  color: var(--sl-color-text-muted);
+  font-size: var(--sl-type-caption);
 }
 
 .offer-card mat-card-actions {
   display: flex;
-  gap: 4px;
+  flex-wrap: wrap;
+  gap: var(--sl-space-1);
+  padding: 0 var(--sl-space-3) var(--sl-space-3);
 }
 
-.error {
-  color: var(--mat-sys-error);
+.offer-card mat-card-actions a,
+.offer-card mat-card-actions button {
+  min-height: 44px;
+}
+
+.delete-button {
+  color: var(--sl-color-danger);
+}
+
+.state-panel {
+  display: flex;
+  min-height: 240px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sl-space-4);
+  padding: var(--sl-space-8) var(--sl-space-4);
+  border: 1px solid var(--sl-color-border);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-color-surface);
+  color: var(--sl-color-text);
+  text-align: center;
+}
+
+.state-panel > mat-icon {
+  width: 32px;
+  height: 32px;
+  color: var(--sl-color-primary);
+  font-size: 32px;
+}
+
+.state-panel p {
+  max-width: 46ch;
+  margin: 0;
+}
+
+.state-panel a,
+.state-panel button {
+  min-height: 44px;
+}
+
+.error-state > mat-icon,
+.error-state p {
+  color: var(--sl-color-danger);
+}
+
+.offer-skeleton {
+  display: flex;
+  min-height: 250px;
+  flex-direction: column;
+  gap: var(--sl-space-3);
+  padding: var(--sl-space-4);
+  border: 1px solid var(--sl-color-border);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-color-surface);
+  box-shadow: var(--sl-shadow-sm);
+}
+
+.skeleton-line,
+.skeleton-action {
+  display: block;
+  border-radius: var(--sl-radius-sm);
+  background-color: var(--sl-color-border);
+  animation: skeleton-pulse 1.4s ease-in-out infinite alternate;
+}
+
+.skeleton-title {
+  width: 76%;
+  height: 24px;
+}
+
+.skeleton-subtitle {
+  width: 48%;
+  height: 16px;
+}
+
+.skeleton-detail {
+  width: 84%;
+  height: 16px;
+}
+
+.skeleton-action {
+  width: 200px;
+  height: 44px;
+  margin-top: auto;
+}
+
+@keyframes skeleton-pulse {
+  to {
+    opacity: 0.45;
+  }
+}
+
+@media (max-width: 480px) {
+  .page-heading {
+    align-items: stretch;
+  }
+
+  .page-heading a {
+    align-self: flex-start;
+  }
+
+  .offer-card mat-card-actions {
+    padding-inline: var(--sl-space-2);
+  }
 }

@@ -1,56 +1,200 @@
-<a mat-button routerLink="/company/offers">{{ 'appDetails.backToOffers' | translate }}</a>
+<a mat-button class="back-link" routerLink="/company/offers">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  {{ 'appDetails.backToOffers' | translate }}
+</a>
 
 @if (loading) {
-<p>{{ 'appDetails.loading' | translate }}</p>
-} @else if (errorMessage) {
-<p class="error">{{ errorMessage }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'appDetails.loading' | translate">
+    <div class="detail-skeleton" aria-hidden="true">
+      <span class="skeleton-line skeleton-title"></span>
+      <span class="skeleton-line skeleton-subtitle"></span>
+      <span class="skeleton-line skeleton-meta"></span>
+      <span class="skeleton-line skeleton-section"></span>
+      <span class="skeleton-line skeleton-copy"></span>
+      <span class="skeleton-line skeleton-copy"></span>
+    </div>
+  </section>
+} @else if (loadError) {
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+      {{ 'appDetails.retry' | translate }}
+    </button>
+  </section>
 } @else if (application) {
-<mat-card class="details-card">
-    <mat-card-header>
-        <mat-card-title>{{ application.profiles?.nom }}</mat-card-title>
-        <mat-card-subtitle>{{ application.offers?.titre }} - {{ application.profiles?.email }}</mat-card-subtitle>
-    </mat-card-header>
+  <div class="application-layout">
+    <mat-card class="details-card">
+      <mat-card-header>
+        <h1 mat-card-title>{{ application.profiles?.nom }}</h1>
+        <mat-card-subtitle>
+          <span>{{ application.profiles?.email }}</span>
+          @if (application.offers?.titre) {
+            <span class="separator" aria-hidden="true"></span>
+            <span>{{ application.offers?.titre }}</span>
+          }
+        </mat-card-subtitle>
+      </mat-card-header>
 
-    <mat-card-content>
-        <p>{{ 'apps.statusLabel' | translate }}: <strong>{{ statusLabel(application.statut) }}</strong></p>
-        <p>{{ 'apps.sentOn' | translate }}: {{ application.created_at | date:'mediumDate' }}</p>
+      <mat-card-content>
+        <div class="status-row">
+          <span class="status-label">{{ 'apps.statusLabel' | translate }}</span>
+          <span
+            class="status-badge"
+            [class.status-sent]="application.statut === 'envoyee'"
+            [class.status-viewed]="application.statut === 'vue'"
+            [class.status-interview]="application.statut === 'entretien'"
+            [class.status-accepted]="application.statut === 'acceptee'"
+            [class.status-rejected]="application.statut === 'refusee'"
+          >
+            {{ statusLabel(application.statut) }}
+          </span>
+          <time [attr.datetime]="application.created_at">
+            {{ 'apps.sentOn' | translate }} {{ application.created_at | date:'mediumDate' }}
+          </time>
+          @if (isLate()) {
+            <span class="late-badge">
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              {{ 'apps.late' | translate }}
+            </span>
+          }
+        </div>
 
         @if (studentProfile) {
-        <h3>{{ 'appDetails.studentProfile' | translate }}</h3>
-        <p>{{ studentProfile.specialite }} - {{ studentProfile.niveau }} - {{ studentProfile.ville }}</p>
-        <p>{{ 'appDetails.skills' | translate }}: {{ studentProfile.competences.join(', ') }}</p>
+          <section class="content-section">
+            <h2>{{ 'appDetails.studentProfile' | translate }}</h2>
+            <dl class="profile-facts">
+              @if (studentProfile.specialite) {
+                <div>
+                  <dt>{{ 'profile.specialty' | translate }}</dt>
+                  <dd>{{ specialtyLabel(studentProfile.specialite) }}</dd>
+                </div>
+              }
+              @if (studentProfile.niveau) {
+                <div>
+                  <dt>{{ 'profile.level' | translate }}</dt>
+                  <dd>{{ levelLabel(studentProfile.niveau) }}</dd>
+                </div>
+              }
+              @if (studentProfile.ville) {
+                <div>
+                  <dt>{{ 'profile.city' | translate }}</dt>
+                  <dd>{{ studentProfile.ville }}</dd>
+                </div>
+              }
+            </dl>
+            @if (studentProfile.competences.length > 0) {
+              <h3>{{ 'appDetails.skills' | translate }}</h3>
+              <div class="skills-list">
+                @for (skill of studentProfile.competences; track skill) {
+                  <span class="skill-tag">{{ skill }}</span>
+                }
+              </div>
+            }
+          </section>
         }
 
-        <h3>{{ 'appDetails.message' | translate }}</h3>
-        <p>{{ application.message }}</p>
+        <section class="content-section">
+          <h2>{{ 'appDetails.message' | translate }}</h2>
+          <p class="application-message">{{ application.message }}</p>
+        </section>
 
-        <h3>{{ 'appDetails.cv' | translate }}</h3>
-        @if (application.cv_url) {
-        <a mat-raised-button color="primary" [href]="application.cv_url" target="_blank" (click)="onCvClick()">{{ 'appDetails.openCv' | translate }}</a>
-        <p>{{ 'appDetails.cvNote' | translate }}</p>
-        } @else {
-        <p>{{ 'appDetails.noCv' | translate }}</p>
-        }
+        <section class="content-section cv-section">
+          <h2>{{ 'appDetails.cv' | translate }}</h2>
+          @if (application.cv_url) {
+            <a
+              mat-flat-button
+              color="primary"
+              [href]="application.cv_url"
+              target="_blank"
+              rel="noopener"
+              (click)="onCvClick()"
+            >
+              <mat-icon aria-hidden="true">picture_as_pdf</mat-icon>
+              {{ 'appDetails.openCv' | translate }}
+            </a>
+            <p>{{ 'appDetails.cvNote' | translate }}</p>
+          } @else {
+            <p>{{ 'appDetails.noCv' | translate }}</p>
+          }
+        </section>
 
-        <h3>{{ 'appDetails.history' | translate }}</h3>
-        @for (row of history; track row.id) {
-        <p>{{ statusLabel(row.statut) }} - {{ row.created_at | date:'medium' }}</p>
-        }
-    </mat-card-content>
+        <section class="content-section history-section">
+          <h2>{{ 'appDetails.history' | translate }}</h2>
+          @if (history.length > 0) {
+            <ol class="timeline">
+              @for (row of history; track row.id) {
+                <li class="timeline-item">
+                  <span
+                    class="timeline-marker"
+                    [class.status-sent]="row.statut === 'envoyee'"
+                    [class.status-viewed]="row.statut === 'vue'"
+                    [class.status-interview]="row.statut === 'entretien'"
+                    [class.status-accepted]="row.statut === 'acceptee'"
+                    [class.status-rejected]="row.statut === 'refusee'"
+                    aria-hidden="true"
+                  ></span>
+                  <div>
+                    <h3>{{ statusLabel(row.statut) }}</h3>
+                    <time [attr.datetime]="row.created_at">
+                      {{ row.created_at | date:'medium' }}
+                    </time>
+                  </div>
+                </li>
+              }
+            </ol>
+          } @else {
+            <p class="muted-copy">{{ 'appDetails.noHistory' | translate }}</p>
+          }
+        </section>
+      </mat-card-content>
+    </mat-card>
 
-    <mat-card-actions class="actions">
-        @if (!isFinal) {
-        <button mat-raised-button color="primary" (click)="changeStatus('entretien')"
-            [disabled]="updating || application.statut === 'entretien'">{{ 'appDetails.invite' | translate }}</button>
-        <button mat-raised-button color="accent" (click)="changeStatus('acceptee')"
-            [disabled]="updating">{{ 'appDetails.accept' | translate }}</button>
-        <button mat-raised-button color="warn" (click)="changeStatus('refusee')" [disabled]="updating">{{ 'appDetails.reject' | translate }}</button>
-        } @else {
-        <p>{{ 'appDetails.closed' | translate }}: {{ statusLabel(application.statut) }}.</p>
-        }
-        @if (isLate()) {
-        <p class="late">{{ 'apps.late' | translate }}</p>
-        }
-    </mat-card-actions>
-</mat-card>
+    <aside class="actions-card" aria-labelledby="application-actions-heading">
+      <h2 id="application-actions-heading">{{ 'appDetails.actions' | translate }}</h2>
+      @if (statusMessage) {
+        <p class="saved" role="status">{{ statusMessage | translate }}</p>
+      }
+      @if (errorMessage) {
+        <p class="error" role="alert">{{ errorMessage | translate }}</p>
+      }
+      @if (updating) {
+        <p class="updating" role="status">{{ 'appDetails.updating' | translate }}</p>
+      }
+      @if (!isFinal) {
+        <div class="action-buttons">
+          <button
+            mat-button
+            type="button"
+            (click)="changeStatus('entretien')"
+            [disabled]="updating || application.statut === 'entretien'"
+          >
+            {{ 'appDetails.invite' | translate }}
+          </button>
+          <button
+            mat-flat-button
+            color="primary"
+            type="button"
+            (click)="changeStatus('acceptee')"
+            [disabled]="updating"
+          >
+            {{ 'appDetails.accept' | translate }}
+          </button>
+          <button
+            mat-button
+            type="button"
+            class="reject-button"
+            (click)="changeStatus('refusee')"
+            [disabled]="updating"
+          >
+            {{ 'appDetails.reject' | translate }}
+          </button>
+        </div>
+      } @else {
+        <p class="closed-message">
+          {{ 'appDetails.closed' | translate }}: {{ statusLabel(application.statut) }}.
+        </p>
+      }
+    </aside>
+  </div>
 }

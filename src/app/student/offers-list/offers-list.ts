@@ -6,6 +6,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
+import { MatIconModule } from '@angular/material/icon';
 import { from } from 'rxjs';
 import { supabase } from '../../core/supabase.client';
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -24,7 +25,17 @@ interface Offer {
 
 @Component({
   selector: 'app-offers-list',
-  imports: [ReactiveFormsModule, RouterLink, MatButtonModule, MatCardModule, MatFormFieldModule, MatInputModule, MatSelectModule,TranslatePipe],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    MatIconModule,
+    TranslatePipe
+  ],
   templateUrl: './offers-list.html',
   styleUrl: './offers-list.css'
 })
@@ -37,7 +48,14 @@ export class OffersList implements OnInit {
   offers: Offer[] = [];
   filteredOffers: Offer[] = [];
 
-  domaines = ['Developpement Web', 'Developpement Mobile', 'Data / IA', 'Reseaux', 'Cybersecurite', 'Design UI/UX'];
+  domaines = [
+    { value: 'Developpement Web', label: 'offers.domain.web' },
+    { value: 'Developpement Mobile', label: 'offers.domain.mobile' },
+    { value: 'Data / IA', label: 'offers.domain.data' },
+    { value: 'Reseaux', label: 'offers.domain.networks' },
+    { value: 'Cybersecurite', label: 'offers.domain.cybersecurity' },
+    { value: 'Design UI/UX', label: 'offers.domain.design' }
+  ];
 
   filters = this.fb.group({
     domaine: [''],
@@ -47,19 +65,34 @@ export class OffersList implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadOffers();
+    this.filters.valueChanges.subscribe(() => this.applyFilters());
+  }
+
+  retryOffers(): void {
+    this.loadOffers();
+  }
+
+  private loadOffers(): void {
+    this.loading = true;
+    this.errorMessage = '';
     from(supabase.from('offers').select('*, companies(nom)').eq('statut', 'ouverte').order('created_at', { ascending: false })).subscribe({
       next: ({ data, error }) => {
         this.loading = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = 'offers.loadError';
         } else {
           this.offers = (data ?? []) as Offer[];
           this.filteredOffers = this.offers;
         }
         this.cdr.detectChanges();
+      },
+      error: () => {
+        this.loading = false;
+        this.errorMessage = 'offers.loadError';
+        this.cdr.detectChanges();
       }
     });
-    this.filters.valueChanges.subscribe(() => this.applyFilters());
   }
 
   applyFilters(): void {

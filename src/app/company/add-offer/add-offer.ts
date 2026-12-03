@@ -1,12 +1,13 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { FormBuilder, ReactiveFormsModule, Validators } from "@angular/forms";
-import { ActivatedRoute, Router } from "@angular/router";
+import { ActivatedRoute, Router, RouterLink } from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatRadioModule } from "@angular/material/radio";
 import { MatSelectModule } from "@angular/material/select";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { isLateApplication } from "../../core/late-check";
@@ -16,12 +17,14 @@ import { TranslatePipe } from '../../core/translate.pipe';
   selector: "app-add-offer",
   imports: [
     ReactiveFormsModule,
+    RouterLink,
     MatButtonModule,
     MatCardModule,
     MatFormFieldModule,
     MatInputModule,
     MatRadioModule,
     MatSelectModule,
+    MatIconModule,
     TranslatePipe
   ],
   templateUrl: "./add-offer.html",
@@ -34,6 +37,8 @@ export class AddOffer implements OnInit {
   private router = inject(Router);
 
   loading = true;
+  loadError = false;
+  companyProfileMissing = false;
   saving = false;
   errorMessage = "";
   isEdit = false;
@@ -42,12 +47,12 @@ export class AddOffer implements OnInit {
   private companyStatut = "";
 
   domaines = [
-    "Developpement Web",
-    "Developpement Mobile",
-    "Data / IA",
-    "Reseaux",
-    "Cybersecurite",
-    "Design UI/UX",
+    { value: "Developpement Web", label: "offers.domain.web" },
+    { value: "Developpement Mobile", label: "offers.domain.mobile" },
+    { value: "Data / IA", label: "offers.domain.data" },
+    { value: "Reseaux", label: "offers.domain.networks" },
+    { value: "Cybersecurite", label: "offers.domain.cybersecurity" },
+    { value: "Design UI/UX", label: "offers.domain.design" },
   ];
 
   form = this.fb.group({
@@ -65,8 +70,24 @@ export class AddOffer implements OnInit {
   ngOnInit(): void {
     this.offerId = this.route.snapshot.paramMap.get("id") ?? "";
     this.isEdit = this.offerId.length > 0;
+    this.loadData();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.companyProfileMissing = false;
+    this.errorMessage = "";
+    this.loadData();
+  }
+
+  private loadData(): void {
     from(supabase.auth.getSession()).subscribe({
-      next: ({ data }) => {
+      next: ({ data, error }) => {
+        if (error) {
+          this.showLoadError();
+          return;
+        }
         if (!data.session) {
           this.loading = false;
           this.cdr.detectChanges();
@@ -79,10 +100,15 @@ export class AddOffer implements OnInit {
             .eq("user_id", data.session.user.id)
             .maybeSingle(),
         ).subscribe({
-          next: ({ data: company }) => {
+          next: ({ data: company, error: companyError }) => {
+            if (companyError) {
+              this.showLoadError();
+              return;
+            }
             if (!company) {
               this.loading = false;
-              this.errorMessage = "Create your company profile first.";
+              this.companyProfileMissing = true;
+              this.errorMessage = "addOffer.createCompanyProfile";
               this.cdr.detectChanges();
               return;
             }
@@ -100,28 +126,46 @@ export class AddOffer implements OnInit {
                 .eq("id", this.offerId)
                 .maybeSingle(),
             ).subscribe({
-              next: ({ data: offer }) => {
+              next: ({ data: offer, error: offerError }) => {
                 this.loading = false;
-                if (offer) {
-                  this.form.patchValue({
-                    titre: offer.titre ?? "",
-                    description: offer.description ?? "",
-                    domaine: offer.domaine ?? "",
-                    type: offer.type ?? "stage",
-                    competences: (offer.competences ?? []).join(", "),
-                    duree: offer.duree ?? "",
-                    ville: offer.ville ?? "",
-                    nb_places: offer.nb_places ?? 1,
-                    date_limite: offer.date_limite ?? "",
-                  });
+                if (offerError) {
+                  this.showLoadError();
+                  return;
                 }
+                if (!offer) {
+                  this.loadError = true;
+                  this.errorMessage = "addOffer.offerNotFound";
+                  this.cdr.detectChanges();
+                  return;
+                }
+                this.form.patchValue({
+                  titre: offer.titre ?? "",
+                  description: offer.description ?? "",
+                  domaine: offer.domaine ?? "",
+                  type: offer.type ?? "stage",
+                  competences: (offer.competences ?? []).join(", "),
+                  duree: offer.duree ?? "",
+                  ville: offer.ville ?? "",
+                  nb_places: offer.nb_places ?? 1,
+                  date_limite: offer.date_limite ?? "",
+                });
                 this.cdr.detectChanges();
               },
+              error: () => this.showLoadError(),
             });
           },
+          error: () => this.showLoadError(),
         });
       },
+      error: () => this.showLoadError(),
     });
+  }
+
+  private showLoadError(): void {
+    this.loading = false;
+    this.loadError = true;
+    this.errorMessage = "addOffer.loadError";
+    this.cdr.detectChanges();
   }
 
   save(): void {
@@ -129,8 +173,7 @@ export class AddOffer implements OnInit {
       return;
     }
     if (this.companyStatut !== "approuvee") {
-      this.errorMessage =
-        "Your company is not approved yet. Wait for admin approval before publishing an offer.";
+      this.errorMessage = "addOffer.companyPending";
       this.cdr.detectChanges();
       return;
     }
@@ -187,8 +230,7 @@ export class AddOffer implements OnInit {
                 );
                 if (hasLate) {
                   this.saving = false;
-                  this.errorMessage =
-                    "You have a late reply. Answer your pending applications before publishing a new offer.";
+                  this.errorMessage = "addOffer.lateReply";
                   this.cdr.detectChanges();
                   return;
                 }
@@ -239,7 +281,7 @@ export class AddOffer implements OnInit {
       next: ({ error }) => {
         this.saving = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = "addOffer.saveError";
           this.cdr.detectChanges();
           return;
         }
@@ -247,7 +289,7 @@ export class AddOffer implements OnInit {
       },
       error: () => {
         this.saving = false;
-        this.errorMessage = "Something went wrong. Please try again.";
+        this.errorMessage = "addOffer.saveError";
         this.cdr.detectChanges();
       },
     });

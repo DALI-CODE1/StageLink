@@ -5,6 +5,7 @@ import { MatCardModule } from "@angular/material/card";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { LanguageService } from "../../core/language.service";
@@ -19,6 +20,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatIconModule,
     TranslatePipe
   ],
   templateUrl: "./profile.html",
@@ -30,6 +32,7 @@ export class Profile implements OnInit {
   private lang = inject(LanguageService);
 
   loading = true;
+  loadError = false;
   saving = false;
   savedMessage = "";
   errorMessage = "";
@@ -38,13 +41,13 @@ export class Profile implements OnInit {
   private companyId = "";
 
   secteurs = [
-    "IT",
-    "Telecom",
-    "Finance",
-    "Industrie",
-    "Sante",
-    "Commerce",
-    "Autre",
+    { value: "IT", label: "company.sector.it" },
+    { value: "Telecom", label: "company.sector.telecom" },
+    { value: "Finance", label: "company.sector.finance" },
+    { value: "Industrie", label: "company.sector.industry" },
+    { value: "Sante", label: "company.sector.health" },
+    { value: "Commerce", label: "company.sector.commerce" },
+    { value: "Autre", label: "company.sector.other" },
   ];
 
   form = this.fb.group({
@@ -64,8 +67,23 @@ export class Profile implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.errorMessage = "";
+    this.loadProfile();
+  }
+
+  private loadProfile(): void {
     from(supabase.auth.getSession()).subscribe({
-      next: ({ data }) => {
+      next: ({ data, error }) => {
+        if (error) {
+          this.showLoadError();
+          return;
+        }
         if (!data.session) {
           this.loading = false;
           this.cdr.detectChanges();
@@ -79,8 +97,14 @@ export class Profile implements OnInit {
             .eq("user_id", this.userId)
             .maybeSingle(),
         ).subscribe({
-          next: ({ data: company }) => {
+          next: ({ data: company, error: companyError }) => {
             this.loading = false;
+            if (companyError) {
+              this.loadError = true;
+              this.errorMessage = "company.loadError";
+              this.cdr.detectChanges();
+              return;
+            }
             if (company) {
               this.companyId = company.id;
               this.statut = company.statut ?? "";
@@ -93,14 +117,18 @@ export class Profile implements OnInit {
             }
             this.cdr.detectChanges();
           },
-          error: () => {
-            this.loading = false;
-            this.errorMessage = "Could not load your profile.";
-            this.cdr.detectChanges();
-          },
+          error: () => this.showLoadError(),
         });
       },
+      error: () => this.showLoadError(),
     });
+  }
+
+  private showLoadError(): void {
+    this.loading = false;
+    this.loadError = true;
+    this.errorMessage = "company.loadError";
+    this.cdr.detectChanges();
   }
 
   save(): void {
@@ -124,9 +152,9 @@ export class Profile implements OnInit {
       next: ({ error }) => {
         this.saving = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = "company.requestError";
         } else {
-          this.savedMessage = "Profile saved.";
+          this.savedMessage = "company.saved";
           if (!this.companyId) {
             this.statut = "en_attente";
           }
@@ -135,7 +163,7 @@ export class Profile implements OnInit {
       },
       error: () => {
         this.saving = false;
-        this.errorMessage = "Something went wrong. Please try again.";
+        this.errorMessage = "company.requestError";
         this.cdr.detectChanges();
       },
     });

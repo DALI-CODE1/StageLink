@@ -1,36 +1,107 @@
-<h2>{{ 'admin.dashboardTitle' | translate }}</h2>
+<section class="dashboard-page" aria-labelledby="dashboard-title">
+  <header class="page-header">
+    <h1 id="dashboard-title">{{ 'admin.dashboardTitle' | translate }}</h1>
+  </header>
 
-@if (loading) {
-  <p>{{ 'admin.loadingStats' | translate }}</p>
-} @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-} @else {
-  <div class="stats-grid">
-    <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>{{ 'admin.students' | translate }}</mat-card-title></mat-card-header>
-      <mat-card-content><p class="stat-number">{{ students }}</p></mat-card-content>
-    </mat-card>
-    <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>{{ 'admin.companies' | translate }}</mat-card-title></mat-card-header>
-      <mat-card-content>
+  @if (loading) {
+    <div class="stats-grid" role="status" [attr.aria-label]="'admin.loadingStats' | translate">
+      @for (card of [1, 2, 3, 4]; track card) {
+        <mat-card class="stat-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-heading"></div>
+          <div class="skeleton skeleton-number"></div>
+          <div class="skeleton skeleton-detail"></div>
+          <div class="skeleton skeleton-detail short"></div>
+        </mat-card>
+      }
+    </div>
+  } @else if (errorMessage) {
+    <section class="state-card error-state" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <h2>{{ 'admin.statsLoadError' | translate }}</h2>
+      <button mat-flat-button type="button" (click)="retryLoad()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'admin.retry' | translate }}
+      </button>
+    </section>
+  } @else {
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <div class="stat-card-header">
+          <mat-icon class="stat-icon students-icon" aria-hidden="true">school</mat-icon>
+          <h2>{{ 'admin.students' | translate }}</h2>
+        </div>
+        <p class="stat-number">{{ students }}</p>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-card-header">
+          <mat-icon class="stat-icon companies-icon" aria-hidden="true">business</mat-icon>
+          <h2>{{ 'admin.companies' | translate }}</h2>
+        </div>
         <p class="stat-number">{{ companies }}</p>
-        <p>{{ 'admin.pending' | translate }}: {{ companiesPending }} - {{ 'admin.approved' | translate }}: {{ companiesApproved }} - {{ 'admin.blocked' | translate }}: {{ companiesBlocked }}</p>
-      </mat-card-content>
-    </mat-card>
-    <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>{{ 'admin.offers' | translate }}</mat-card-title></mat-card-header>
-      <mat-card-content>
+        <dl class="stat-breakdown">
+          <div class="breakdown-row pending">
+            <dt>{{ 'admin.pending' | translate }}</dt>
+            <dd>{{ companiesPending }}</dd>
+          </div>
+          <div class="breakdown-row approved">
+            <dt>{{ 'admin.approved' | translate }}</dt>
+            <dd>{{ companiesApproved }}</dd>
+          </div>
+          <div class="breakdown-row blocked">
+            <dt>{{ 'admin.blocked' | translate }}</dt>
+            <dd>{{ companiesBlocked }}</dd>
+          </div>
+        </dl>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-card-header">
+          <mat-icon class="stat-icon offers-icon" aria-hidden="true">work_outline</mat-icon>
+          <h2>{{ 'admin.offers' | translate }}</h2>
+        </div>
         <p class="stat-number">{{ offers }}</p>
-        <p>{{ 'admin.open' | translate }}: {{ offersOpen }} - {{ 'admin.closed' | translate }}: {{ offersClosed }}</p>
-      </mat-card-content>
-    </mat-card>
-    <mat-card class="stat-card">
-      <mat-card-header><mat-card-title>{{ 'admin.applications' | translate }}</mat-card-title></mat-card-header>
-      <mat-card-content>
+        <dl class="stat-breakdown">
+          <div class="breakdown-row approved">
+            <dt>{{ 'admin.open' | translate }}</dt>
+            <dd>{{ offersOpen }}</dd>
+          </div>
+          <div class="breakdown-row neutral">
+            <dt>{{ 'admin.closed' | translate }}</dt>
+            <dd>{{ offersClosed }}</dd>
+          </div>
+        </dl>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-card-header">
+          <mat-icon class="stat-icon applications-icon" aria-hidden="true">description</mat-icon>
+          <h2>{{ 'admin.applications' | translate }}</h2>
+        </div>
         <p class="stat-number">{{ applications }}</p>
-        <p>{{ 'apps.status.sent' | translate }}: {{ appSent }} - {{ 'apps.status.viewed' | translate }}: {{ appViewed }} - {{ 'apps.status.interview' | translate }}: {{ appInterview }}</p>
-        <p>{{ 'apps.status.accepted' | translate }}: {{ appAccepted }} - {{ 'apps.status.rejected' | translate }}: {{ appRejected }}</p>
-      </mat-card-content>
-    </mat-card>
-  </div>
-}
+        <dl class="stat-breakdown">
+          <div class="breakdown-row neutral">
+            <dt>{{ 'apps.status.sent' | translate }}</dt>
+            <dd>{{ appSent }}</dd>
+          </div>
+          <div class="breakdown-row viewed">
+            <dt>{{ 'apps.status.viewed' | translate }}</dt>
+            <dd>{{ appViewed }}</dd>
+          </div>
+          <div class="breakdown-row pending">
+            <dt>{{ 'apps.status.interview' | translate }}</dt>
+            <dd>{{ appInterview }}</dd>
+          </div>
+          <div class="breakdown-row approved">
+            <dt>{{ 'apps.status.accepted' | translate }}</dt>
+            <dd>{{ appAccepted }}</dd>
+          </div>
+          <div class="breakdown-row blocked">
+            <dt>{{ 'apps.status.rejected' | translate }}</dt>
+            <dd>{{ appRejected }}</dd>
+          </div>
+        </dl>
+      </mat-card>
+    </div>
+  }
+</section>

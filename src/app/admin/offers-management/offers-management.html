@@ -1,29 +1,103 @@
-<h2>{{ 'admin.offers' | translate }}</h2>
+<section class="offers-page" aria-labelledby="offers-title">
+  <header class="page-header">
+    <h1 id="offers-title">{{ 'admin.offers' | translate }}</h1>
+  </header>
 
-@if (loading) {
-  <p>{{ 'admin.loadingOffers' | translate }}</p>
-} @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-} @else if (offers.length === 0) {
-  <p>{{ 'admin.noOffers' | translate }}</p>
-} @else {
-  <div class="offers-list">
-    @for (offer of offers; track offer.id) {
-      <mat-card class="offer-card">
-        <mat-card-header>
-          <mat-card-title>{{ offer.titre }}</mat-card-title>
-          <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }} - {{ offer.ville }}</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <p>{{ 'myOffers.status' | translate }}: <strong>{{ statusLabel(offer.statut) }}</strong></p>
-        </mat-card-content>
-        <mat-card-actions>
-          @if (offer.statut !== 'fermee') {
-            <button mat-raised-button color="primary" (click)="closeOffer(offer)" [disabled]="updating">{{ 'admin.close' | translate }}</button>
-          }
-          <button mat-raised-button color="warn" (click)="deleteOffer(offer)" [disabled]="updating">{{ 'common.delete' | translate }}</button>
-        </mat-card-actions>
-      </mat-card>
-    }
-  </div>
-}
+  @if (errorMessage && !loadError) {
+    <p class="inline-error" role="alert">{{ errorMessage | translate }}</p>
+  }
+
+  @if (loading) {
+    <div class="offers-grid" role="status" [attr.aria-label]="'admin.loadingOffers' | translate">
+      @for (card of [1, 2, 3]; track card) {
+        <mat-card class="offer-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-heading"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+          <div class="skeleton skeleton-actions"></div>
+        </mat-card>
+      }
+    </div>
+  } @else if (loadError) {
+    <section class="state-card error-state" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <h2>{{ errorMessage | translate }}</h2>
+      <button mat-flat-button type="button" (click)="retryLoad()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'admin.retry' | translate }}
+      </button>
+    </section>
+  } @else if (offers.length === 0) {
+    <section class="state-card empty-state">
+      <mat-icon aria-hidden="true">work_outline</mat-icon>
+      <h2>{{ 'admin.noOffers' | translate }}</h2>
+      <button mat-stroked-button type="button" (click)="retryLoad()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'admin.refreshOffers' | translate }}
+      </button>
+    </section>
+  } @else {
+    <div class="offers-grid">
+      @for (offer of offers; track offer.id) {
+        <mat-card class="offer-card">
+          <div class="offer-heading">
+            <div class="offer-title-row">
+              <mat-icon class="offer-icon" aria-hidden="true">work_outline</mat-icon>
+              <h2>{{ offer.titre }}</h2>
+            </div>
+            <span
+              class="status-badge"
+              [class.status-open]="offer.statut === 'ouverte'"
+              [class.status-closed]="offer.statut === 'fermee'"
+            >{{ statusLabel(offer.statut) }}</span>
+          </div>
+
+          <dl class="offer-details">
+            @if (offer.companies?.nom) {
+              <div>
+                <dt>{{ 'admin.offerCompany' | translate }}</dt>
+                <dd>{{ offer.companies?.nom }}</dd>
+              </div>
+            }
+            @if (offer.domaine) {
+              <div>
+                <dt>{{ 'admin.offerDomain' | translate }}</dt>
+                <dd>{{ offer.domaine }}</dd>
+              </div>
+            }
+            @if (offer.ville) {
+              <div>
+                <dt>{{ 'admin.offerCity' | translate }}</dt>
+                <dd>{{ offer.ville }}</dd>
+              </div>
+            }
+          </dl>
+
+          <div class="offer-actions">
+            @if (offer.statut !== 'fermee') {
+              <button
+                mat-stroked-button
+                type="button"
+                (click)="closeOffer(offer)"
+                [disabled]="updating"
+              >
+                <mat-icon aria-hidden="true">do_not_disturb_on</mat-icon>
+                {{ 'admin.close' | translate }}
+              </button>
+            }
+            <button
+              mat-stroked-button
+              type="button"
+              class="delete-button"
+              (click)="deleteOffer(offer)"
+              [disabled]="updating"
+            >
+              <mat-icon aria-hidden="true">delete_outline</mat-icon>
+              {{ 'common.delete' | translate }}
+            </button>
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

@@ -1,78 +1,199 @@
-<a mat-button routerLink="/student/offers">{{ 'details.backToOffers' | translate }}</a>
+<a mat-button class="back-link" routerLink="/student/offers">
+  <mat-icon aria-hidden="true">arrow_back</mat-icon>
+  {{ 'details.backToOffers' | translate }}
+</a>
 
 @if (loading) {
-<p>{{ 'details.loading' | translate }}</p>
-} @else if (errorMessage) {
-<p class="error">{{ errorMessage }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'details.loading' | translate">
+    <div class="detail-skeleton" aria-hidden="true">
+      <span class="skeleton-line skeleton-title"></span>
+      <span class="skeleton-line skeleton-subtitle"></span>
+      <span class="skeleton-line skeleton-meta"></span>
+      <span class="skeleton-line skeleton-section"></span>
+      <span class="skeleton-line skeleton-copy"></span>
+      <span class="skeleton-line skeleton-copy"></span>
+    </div>
+  </section>
+} @else if (loadError) {
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    <div class="state-actions">
+      <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+        {{ 'details.retry' | translate }}
+      </button>
+      <a mat-button routerLink="/student/offers">
+        {{ 'details.backToOffers' | translate }}
+      </a>
+    </div>
+  </section>
 } @else if (offer) {
-<mat-card class="details-card">
-    <mat-card-header>
-        <mat-card-title>{{ offer.titre }}</mat-card-title>
-        <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
-    </mat-card-header>
+  <div class="detail-layout">
+    <mat-card class="details-card">
+      <mat-card-header>
+        <h1 mat-card-title>{{ offer.titre }}</h1>
+        <mat-card-subtitle>
+          <span>{{ offer.companies?.nom }}</span>
+          <span class="separator" aria-hidden="true"></span>
+          <span>{{ offer.domaine }}</span>
+        </mat-card-subtitle>
+      </mat-card-header>
 
-    <mat-card-content>
-        <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
-        <p>{{ offer.nb_places }} {{ 'offers.places' | translate }} - {{ 'details.status' | translate }}: {{ offer.statut }}</p>
+      <mat-card-content>
+        <div class="offer-meta">
+          <span>
+            <mat-icon aria-hidden="true">location_on</mat-icon>
+            {{ offer.ville }}
+          </span>
+          <span>
+            <mat-icon aria-hidden="true">schedule</mat-icon>
+            {{ offer.duree }}
+          </span>
+          <span>
+            <mat-icon aria-hidden="true">work_outline</mat-icon>
+            {{ (offer.type === 'pfe' ? 'offers.type.pfe' : 'offers.type.stage') | translate }}
+          </span>
+          <span>
+            <mat-icon aria-hidden="true">people_outline</mat-icon>
+            {{ offer.nb_places }} {{ 'offers.places' | translate }}
+          </span>
+        </div>
+
+        <p class="offer-status">
+          <span>{{ 'details.status' | translate }}</span>
+          <span class="status-badge" [class.status-closed]="offer.statut !== 'ouverte'">
+            {{ (offer.statut === 'ouverte' ? 'offers.status.open' : 'offers.status.closed') | translate }}
+          </span>
+        </p>
+
         @if (offer.date_limite) {
-        <p>{{ 'offers.deadline' | translate }}: {{ offer.date_limite }}</p>
+          <p class="deadline">
+            {{ 'offers.deadline' | translate }}: {{ offer.date_limite }}
+          </p>
         }
 
-        <h3>{{ 'details.description' | translate }}</h3>
-        <p>{{ offer.description }}</p>
+        <section class="content-section">
+          <h2>{{ 'details.description' | translate }}</h2>
+          <p class="description">{{ offer.description }}</p>
+        </section>
 
-        <h3>{{ 'details.requiredSkills' | translate }}</h3>
-        @if (offer.competences.length === 0) {
-        <p>{{ 'details.noSkills' | translate }}</p>
-        } @else {
-        <p><strong>{{ 'details.skillMatch' | translate }}: {{ matchPercent() }}% ({{ matchedSkills().length }} {{ 'details.of' | translate }} {{ offer.competences.length }} {{ 'details.skills' | translate }})</strong></p>
-        <mat-chip-set>
-            @for (skill of offer.competences; track skill) {
-            <mat-chip [highlighted]="isMatched(skill)">{{ skill }}</mat-chip>
+        <section class="content-section">
+          <h2>{{ 'details.requiredSkills' | translate }}</h2>
+          @if (offer.competences.length === 0) {
+            <p class="muted-copy">{{ 'details.noSkills' | translate }}</p>
+          } @else {
+            <div class="match-overview">
+              <div class="match-heading">
+                <h3>{{ 'details.skillMatch' | translate }}</h3>
+                <strong class="match-value">{{ matchPercent() }}%</strong>
+              </div>
+              <div class="match-track" aria-hidden="true">
+                <span [style.width.%]="matchPercent()"></span>
+              </div>
+              <p class="match-copy">
+                {{ matchedSkills().length }} {{ 'details.of' | translate }}
+                {{ offer.competences.length }} {{ 'details.skills' | translate }}
+              </p>
+            </div>
+
+            <mat-chip-set>
+              @for (skill of offer.competences; track skill) {
+                <mat-chip [highlighted]="isMatched(skill)">
+                  {{ skill }}
+                  @if (isMatched(skill)) {
+                    <span class="skill-match-label">{{ 'details.skillMatched' | translate }}</span>
+                  }
+                </mat-chip>
+              }
+            </mat-chip-set>
+            @if (studentSkills.length === 0) {
+              <p class="muted-copy skills-hint">{{ 'details.addSkills' | translate }}</p>
             }
-        </mat-chip-set>
-        @if (studentSkills.length === 0) {
-        <p>{{ 'details.addSkills' | translate }}</p>
-        }
-        }
+          }
+        </section>
 
-        <h3>{{ 'details.aboutCompany' | translate }}</h3>
         @if (offer.companies) {
-        <p><strong>{{ offer.companies.nom }}</strong> - {{ offer.companies.secteur }}</p>
-        <p>{{ offer.companies.description }}</p>
-        <p>{{ offer.companies.ville }}</p>
+          <section class="content-section company-section">
+            <h2>{{ 'details.aboutCompany' | translate }}</h2>
+            <h3>{{ offer.companies.nom }}</h3>
+            @if (offer.companies.secteur) {
+              <p class="company-sector">{{ offer.companies.secteur }}</p>
+            }
+            @if (offer.companies.description) {
+              <p>{{ offer.companies.description }}</p>
+            }
+            @if (offer.companies.ville) {
+              <p class="muted-copy">{{ offer.companies.ville }}</p>
+            }
+          </section>
         }
-    </mat-card-content>
+      </mat-card-content>
+    </mat-card>
 
-    <mat-card-actions class="apply-section">
+    <mat-card class="application-card">
+      <mat-card-header>
+        <h2 mat-card-title>{{ 'details.apply' | translate }}</h2>
+      </mat-card-header>
+
+      <mat-card-content>
         @if (alreadyApplied) {
-        <p class="saved">{{ 'details.alreadyApplied' | translate }}</p>
+          <div class="application-state saved">
+            <mat-icon aria-hidden="true">check_circle</mat-icon>
+            <p>
+              {{ (savedMessage || 'details.alreadyApplied') | translate }}
+            </p>
+          </div>
         } @else if (offer.statut !== 'ouverte') {
-        <p>{{ 'details.closed' | translate }}</p>
+          <div class="application-state">
+            <mat-icon aria-hidden="true">lock</mat-icon>
+            <p>{{ 'details.closed' | translate }}</p>
+          </div>
         } @else if (isExpired) {
-        <p>{{ 'details.expired' | translate }}</p>
+          <div class="application-state">
+            <mat-icon aria-hidden="true">event_busy</mat-icon>
+            <p>{{ 'details.expired' | translate }}</p>
+          </div>
         } @else if (!cvUrl) {
-        <p>{{ 'details.noCv' | translate }}</p>
-        <a mat-raised-button color="primary" routerLink="/student/profile">{{ 'details.goToProfile' | translate }}</a>
+          <div class="application-state">
+            <mat-icon aria-hidden="true">description</mat-icon>
+            <p>{{ 'details.noCv' | translate }}</p>
+            <a mat-flat-button color="primary" routerLink="/student/profile">
+              {{ 'details.goToProfile' | translate }}
+            </a>
+          </div>
         } @else {
-        <form [formGroup]="form" (ngSubmit)="apply()">
+          <form [formGroup]="form" (ngSubmit)="apply()" [attr.aria-busy]="applying">
             <mat-form-field appearance="outline">
-                <mat-label>{{ 'details.message' | translate }}</mat-label>
-                <textarea matInput formControlName="message" rows="4"
-                    placeholder="Hello, I am interested in this internship because..."></textarea>
+              <mat-label>{{ 'details.message' | translate }}</mat-label>
+              <textarea
+                matInput
+                id="application-message"
+                formControlName="message"
+                rows="4"
+              ></textarea>
+              @if (form.get('message')?.hasError('required') && form.get('message')?.touched) {
+                <mat-error>{{ 'details.messageRequired' | translate }}</mat-error>
+              }
             </mat-form-field>
-            <p>{{ 'details.cvNote' | translate }}</p>
+            <p class="cv-note">{{ 'details.cvNote' | translate }}</p>
             @if (errorMessage) {
-            <p class="error">{{ errorMessage }}</p>
+              <p class="error" role="alert">{{ errorMessage | translate }}</p>
             }
             @if (savedMessage) {
-            <p class="saved">{{ savedMessage }}</p>
+              <p class="saved" role="status">{{ savedMessage | translate }}</p>
             }
-            <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || applying">
-                {{ applying ? ('details.sending' | translate) : ('details.apply' | translate) }}
+            <button
+              mat-flat-button
+              color="primary"
+              type="submit"
+              [disabled]="form.invalid || applying"
+              [attr.aria-busy]="applying"
+            >
+              {{ applying ? ('details.sending' | translate) : ('details.apply' | translate) }}
             </button>
-        </form>
+          </form>
         }
-    </mat-card-actions>
-</mat-card>
+      </mat-card-content>
+    </mat-card>
+  </div>
 }

@@ -1,6 +1,9 @@
 import { DatePipe } from "@angular/common";
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
+import { RouterLink } from "@angular/router";
+import { MatButtonModule } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { isLateApplication } from "../../core/late-check";
@@ -16,7 +19,7 @@ interface Application {
 
 @Component({
   selector: "app-my-applications",
-  imports: [DatePipe, MatCardModule , TranslatePipe],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
   templateUrl: "./my-applications.html",
   styleUrl: "./my-applications.css",
 })
@@ -30,8 +33,25 @@ export class MyApplications implements OnInit {
   private entretienDates = new Map<string, string>();
 
   ngOnInit(): void {
+    this.loadApplications();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.errorMessage = "";
+    this.applications = [];
+    this.entretienDates.clear();
+    this.loadApplications();
+  }
+
+  private loadApplications(): void {
+    this.loading = true;
     from(supabase.auth.getSession()).subscribe({
-      next: ({ data }) => {
+      next: ({ data, error }) => {
+        if (error) {
+          this.showLoadError();
+          return;
+        }
         if (!data.session) {
           this.loading = false;
           this.cdr.detectChanges();
@@ -46,9 +66,7 @@ export class MyApplications implements OnInit {
         ).subscribe({
           next: ({ data: apps, error }) => {
             if (error) {
-              this.loading = false;
-              this.errorMessage = error.message;
-              this.cdr.detectChanges();
+              this.showLoadError();
               return;
             }
             this.applications = (apps ?? []) as Application[];
@@ -65,18 +83,35 @@ export class MyApplications implements OnInit {
                 .in("application_id", ids)
                 .eq("statut", "entretien"),
             ).subscribe({
-              next: ({ data: rows }) => {
+              next: ({ data: rows, error }) => {
+                if (error) {
+                  this.showLoadError();
+                  return;
+                }
                 this.loading = false;
                 (rows ?? []).forEach((r) =>
                   this.entretienDates.set(r.application_id, r.created_at),
                 );
                 this.cdr.detectChanges();
               },
+              error: () => this.showLoadError(),
             });
           },
+          error: () => this.showLoadError(),
         });
       },
+      error: () => this.showLoadError(),
     });
+  }
+
+  private showLoadError(): void {
+    this.loading = false;
+    this.errorMessage = "apps.loadError";
+    this.cdr.detectChanges();
+  }
+
+  interviewDate(app: Application): string | null {
+    return this.entretienDates.get(app.id) ?? null;
   }
 
   statusLabel(statut: string): string {

@@ -1,43 +1,103 @@
-<mat-toolbar color="primary">
-    <a routerLink="/" class="logo-link">
-        <img src="../../../assets/logo-light.svg" alt="StageLink" class="logo logo-light" width="140" height="42"/>
-        <img src="../../../assets/logo-dark.svg" alt="StageLink" class="logo logo-dark" width="140" height="42"/>
-    </a>
-    <span class="spacer"></span>
+<mat-toolbar class="site-toolbar">
+  <a routerLink="/" class="brand" aria-label="StageLink">
+    <img
+      src="../../../assets/logo-light.svg"
+      alt="StageLink"
+      class="logo logo-light"
+    />
+    <img
+      src="../../../assets/logo-dark.svg"
+      alt="StageLink"
+      class="logo logo-dark"
+    />
+  </a>
 
+  <nav class="primary-nav" [attr.aria-label]="'nav.primaryNavigation' | translate">
     @if (!profile) {
-    <a mat-button routerLink="/login">{{ 'nav.login' | translate }}</a>
-    <a mat-button routerLink="/register">{{ 'nav.register' | translate }}</a>
+      <a mat-button routerLink="/login" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.login' | translate }}
+      </a>
+      <a mat-button routerLink="/register" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.register' | translate }}
+      </a>
     }
 
     @if (profile?.role === 'etudiant') {
-    <a mat-button routerLink="/student/offers">{{ 'nav.offers' | translate }}</a>
-    <a mat-button routerLink="/student/applications">{{ 'nav.myApplications' | translate }}</a>
-    <a mat-button routerLink="/student/profile">{{ 'nav.myProfile' | translate }}</a>
+      <a mat-button routerLink="/student/offers" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.offers' | translate }}
+      </a>
+      <a mat-button routerLink="/student/applications" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.myApplications' | translate }}
+      </a>
+      <a mat-button routerLink="/student/profile" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.myProfile' | translate }}
+      </a>
     }
 
     @if (profile?.role === 'entreprise') {
-    <a mat-button routerLink="/company/offers">{{ 'nav.myOffers' | translate }}</a>
-    <a mat-button routerLink="/company/offers/new">{{ 'nav.newOffer' | translate }}</a>
-    <a mat-button routerLink="/company/profile">{{ 'nav.myProfile' | translate }}</a>
+      <a mat-button routerLink="/company/offers" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.myOffers' | translate }}
+      </a>
+      <a mat-button routerLink="/company/offers/new" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.newOffer' | translate }}
+      </a>
+      <a mat-button routerLink="/company/profile" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.myProfile' | translate }}
+      </a>
     }
 
     @if (profile?.role === 'admin') {
-    <a mat-button routerLink="/admin/dashboard">{{ 'nav.dashboard' | translate }}</a>
-    <a mat-button routerLink="/admin/companies">{{ 'nav.companies' | translate }}</a>
-    <a mat-button routerLink="/admin/offers">{{ 'nav.offers' | translate }}</a>
+      <a mat-button routerLink="/admin/dashboard" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.dashboard' | translate }}
+      </a>
+      <a mat-button routerLink="/admin/companies" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.companies' | translate }}
+      </a>
+      <a mat-button routerLink="/admin/offers" routerLinkActive="is-active" ariaCurrentWhenActive="page">
+        {{ 'nav.offers' | translate }}
+      </a>
     }
+  </nav>
 
-    <button mat-button (click)="lang.toggle()">
-        {{ lang.current() === 'fr' ? 'EN' : 'FR' }}
+  <div class="toolbar-actions">
+    <button
+      mat-button
+      type="button"
+      class="language-switch"
+      (click)="lang.toggle()"
+      [attr.aria-label]="'nav.changeLanguage' | translate"
+    >
+      {{ lang.current() === 'fr' ? 'EN' : 'FR' }}
     </button>
 
-    <button mat-icon-button (click)="theme.toggle()" aria-label="Toggle dark mode">
-        <mat-icon>{{ (theme.isDark$ | async) ? 'light_mode' : 'dark_mode' }}</mat-icon>
+    <button
+      mat-icon-button
+      type="button"
+      class="theme-toggle"
+      (click)="theme.toggle()"
+      [attr.aria-label]="'nav.toggleTheme' | translate"
+    >
+      <mat-icon aria-hidden="true">
+        {{ (theme.isDark$ | async) ? 'light_mode' : 'dark_mode' }}
+      </mat-icon>
     </button>
 
     @if (profile) {
-    <span class="user-name">{{ profile.nom }}</span>
-    <button mat-button (click)="logout()">{{ 'nav.logout' | translate }}</button>
+      <button
+        mat-button
+        type="button"
+        class="account-trigger"
+        [matMenuTriggerFor]="accountMenu"
+        [attr.aria-label]="'nav.accountMenu' | translate"
+      >
+        <span>{{ profile.nom }}</span>
+        <mat-icon aria-hidden="true">expand_more</mat-icon>
+      </button>
+      <mat-menu #accountMenu="matMenu">
+        <button mat-menu-item type="button" (click)="logout()">
+          {{ 'nav.logout' | translate }}
+        </button>
+      </mat-menu>
     }
+  </div>
 </mat-toolbar>

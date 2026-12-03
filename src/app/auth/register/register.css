@@ -1,38 +1,89 @@
 :host {
   display: flex;
+  min-height: min(70vh, 720px);
+  align-items: center;
   justify-content: center;
-  padding: 32px 0;
+  padding: var(--sl-space-8) 0;
 }
 
 .register-card {
   width: 100%;
-  max-width: 460px;
-  padding: 8px;
+  max-width: 480px;
+  padding: var(--sl-space-2);
+  border: 1px solid var(--sl-color-border);
+  border-radius: var(--sl-radius-md);
+  background-color: var(--sl-color-surface);
+  color: var(--sl-color-text);
+  box-shadow: var(--sl-shadow-md);
+}
+
+mat-card-header {
+  padding: var(--sl-space-4) var(--sl-space-4) 0;
+}
+
+mat-card-title {
+  font-size: var(--sl-type-title);
+  line-height: 1.2;
+}
+
+mat-card-subtitle {
+  margin-top: var(--sl-space-2);
+  color: var(--sl-color-text-muted);
+  font-size: var(--sl-type-body);
+}
+
+mat-card-content {
+  padding: var(--sl-space-4);
 }
 
 form {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-top: 16px;
+  gap: var(--sl-space-2);
+  margin-top: var(--sl-space-4);
+}
+
+mat-form-field {
+  width: 100%;
 }
 
 mat-radio-group {
   display: flex;
-  gap: 24px;
-  margin: 12px 0 20px;
+  flex-wrap: wrap;
+  gap: var(--sl-space-4);
+  margin: var(--sl-space-2) 0 var(--sl-space-3);
+}
+
+mat-radio-button {
+  min-height: 44px;
 }
 
 button[type="submit"] {
-  margin-top: 8px;
+  min-height: 44px;
+  margin-top: var(--sl-space-2);
 }
 
 .error {
-  color: var(--mat-sys-error);
-  margin: 0 0 8px;
+  margin: 0 0 var(--sl-space-2);
+  color: var(--sl-color-danger);
 }
 
 mat-card-actions {
+  flex-wrap: wrap;
   justify-content: center;
   align-items: center;
+  gap: var(--sl-space-2);
+  padding: 0 var(--sl-space-4) var(--sl-space-4);
+  color: var(--sl-color-text-muted);
+}
+
+mat-card-actions a {
+  min-height: 44px;
+}
+
+@media (max-width: 480px) {
+  :host {
+    min-height: 0;
+    padding-block: var(--sl-space-6);
+  }
 }
