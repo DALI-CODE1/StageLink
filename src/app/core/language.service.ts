@@ -132,6 +132,12 @@ const translations: Record<Lang, Record<string, string>> = {
     "addOffer.saving": "Enregistrement...",
     "addOffer.saveChanges": "Enregistrer les modifications",
     "addOffer.publish": "Publier l'offre",
+    "compApps.backToOffers": "Retour à mes offres",
+    "compApps.title": "Candidatures",
+    "compApps.for": "pour",
+    "compApps.loading": "Chargement des candidatures...",
+    "compApps.noApps": "Aucune candidature pour cette offre pour le moment.",
+    "compApps.viewApplication": "Voir la candidature",
   },
   en: {
     "nav.offers": "Offers",
@@ -260,6 +266,12 @@ const translations: Record<Lang, Record<string, string>> = {
     "addOffer.saving": "Saving...",
     "addOffer.saveChanges": "Save changes",
     "addOffer.publish": "Publish offer",
+    "compApps.backToOffers": "Back to my offers",
+    "compApps.title": "Applications",
+    "compApps.for": "for",
+    "compApps.loading": "Loading applications...",
+    "compApps.noApps": "No applications for this offer yet.",
+    "compApps.viewApplication": "View application",
   },
 };
 

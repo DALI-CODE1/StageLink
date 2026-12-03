@@ -1,13 +1,13 @@
-<a mat-button routerLink="/company/offers">Back to my offers</a>
+<a mat-button routerLink="/company/offers">{{ 'compApps.backToOffers' | translate }}</a>
 
-<h2>Applications @if (offerTitle) { for "{{ offerTitle }}" }</h2>
+<h2>{{ 'compApps.title' | translate }} @if (offerTitle) { {{ 'compApps.for' | translate }} "{{ offerTitle }}" }</h2>
 
 @if (loading) {
-  <p>Loading applications...</p>
+  <p>{{ 'compApps.loading' | translate }}</p>
 } @else if (errorMessage) {
   <p class="error">{{ errorMessage }}</p>
 } @else if (applications.length === 0) {
-  <p>No applications for this offer yet.</p>
+  <p>{{ 'compApps.noApps' | translate }}</p>
 } @else {
   <div class="applications-list">
     @for (app of applications; track app.id) {
@@ -17,11 +17,11 @@
           <mat-card-subtitle>{{ app.profiles?.email }}</mat-card-subtitle>
         </mat-card-header>
         <mat-card-content>
-          <p>Status: <strong>{{ statusLabel(app.statut) }}</strong></p>
-          <p>Sent on: {{ app.created_at | date:'mediumDate' }}</p>
+          <p>{{ 'apps.statusLabel' | translate }}: <strong>{{ statusLabel(app.statut) }}</strong></p>
+          <p>{{ 'apps.sentOn' | translate }}: {{ app.created_at | date:'mediumDate' }}</p>
         </mat-card-content>
         <mat-card-actions>
-          <a mat-button [routerLink]="['/company/applications', app.id]">View application</a>
+          <a mat-button [routerLink]="['/company/applications', app.id]">{{ 'compApps.viewApplication' | translate }}</a>
         </mat-card-actions>
       </mat-card>
     }
