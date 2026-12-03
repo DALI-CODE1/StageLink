@@ -170,7 +170,11 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.loadingOffers": "Chargement des offres...",
     "admin.noOffers": "Aucune offre pour le moment.",
     "admin.close": "Fermer",
-    'notFound.text': 'Page non trouvée.',
+    "notFound.text": "Page non trouvée.",
+    "auth.createAccountTitle": "Créer un compte",
+    "auth.registerSubtitle": "Rejoignez StageLink",
+    "auth.createAccountButton": "Créer un compte",
+    "auth.alreadyHaveAccount": "Vous avez déjà un compte ?",
   },
   en: {
     "nav.offers": "Offers",
@@ -337,7 +341,11 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.loadingOffers": "Loading offers...",
     "admin.noOffers": "No offers yet.",
     "admin.close": "Close",
-    'notFound.text': 'Page not found.',
+    "notFound.text": "Page not found.",
+    "auth.createAccountTitle": "Create an account",
+    "auth.registerSubtitle": "Join StageLink",
+    "auth.createAccountButton": "Create account",
+    "auth.alreadyHaveAccount": "Already have an account?",
   },
 };
 
