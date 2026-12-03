@@ -167,6 +167,9 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.noCompanies": "Aucune entreprise pour le moment.",
     "admin.approve": "Approuver",
     "admin.block": "Bloquer",
+    "admin.loadingOffers": "Chargement des offres...",
+    "admin.noOffers": "Aucune offre pour le moment.",
+    "admin.close": "Fermer",
   },
   en: {
     "nav.offers": "Offers",
@@ -330,6 +333,9 @@ const translations: Record<Lang, Record<string, string>> = {
     "admin.noCompanies": "No companies yet.",
     "admin.approve": "Approve",
     "admin.block": "Block",
+    "admin.loadingOffers": "Loading offers...",
+    "admin.noOffers": "No offers yet.",
+    "admin.close": "Close",
   },
 };
 
