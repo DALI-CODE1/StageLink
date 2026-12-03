@@ -86,8 +86,8 @@ export class Profile implements OnInit {
                 ville: profile.ville ?? "",
               });
             }
+            this.cvUrl = profile?.cv_url ?? "";
             this.cdr.detectChanges();
-            this.cvUrl = profile.cv_url ?? "";
           },
           error: () => {
             this.loading = false;
@@ -118,6 +118,7 @@ export class Profile implements OnInit {
         niveau: niveau!,
         competences: skills,
         ville: ville!,
+        cv_url: this.cvUrl || undefined,
         updated_at: new Date().toISOString(),
       }),
     ).subscribe({
@@ -171,8 +172,11 @@ export class Profile implements OnInit {
         from(
           supabase
             .from("student_profiles")
-            .update({ cv_url: this.cvUrl })
-            .eq("id", this.userId),
+            .upsert({
+              id: this.userId,
+              cv_url: this.cvUrl,
+              updated_at: new Date().toISOString(),
+            }),
         ).subscribe({
           next: ({ error: updateError }) => {
             this.uploadingCv = false;

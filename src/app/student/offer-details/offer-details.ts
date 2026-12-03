@@ -83,8 +83,6 @@ export class OfferDetails implements OnInit {
     );
   }
 
-
-  
   matchedSkills(): string[] {
     if (!this.offer) {
       return [];
@@ -149,6 +147,7 @@ export class OfferDetails implements OnInit {
                 .maybeSingle(),
             ).subscribe({
               next: ({ data: profile }) => {
+                this.cvUrl = profile?.cv_url ?? '';
                 this.studentSkills = profile?.competences ?? [];
                 from(
                   supabase
