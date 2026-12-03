@@ -1,10 +1,11 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { MatButtonModule } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { LanguageService } from "../../core/language.service";
-import { TranslatePipe } from '../../core/translate.pipe';
+import { TranslatePipe } from "../../core/translate.pipe";
 
 interface Company {
   id: string;
@@ -17,7 +18,7 @@ interface Company {
 
 @Component({
   selector: "app-companies-management",
-  imports: [MatButtonModule, MatCardModule , TranslatePipe],
+  imports: [MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
   templateUrl: "./companies-management.html",
   styleUrl: "./companies-management.css",
 })
@@ -27,10 +28,23 @@ export class CompaniesManagement implements OnInit {
 
   loading = true;
   updating = false;
+  loadError = false;
   errorMessage = "";
   companies: Company[] = [];
 
   ngOnInit(): void {
+    this.loadCompanies();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.errorMessage = "";
+    this.companies = [];
+    this.loadCompanies();
+  }
+
+  private loadCompanies(): void {
     from(
       supabase
         .from("companies")
@@ -40,10 +54,17 @@ export class CompaniesManagement implements OnInit {
       next: ({ data, error }) => {
         this.loading = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.loadError = true;
+          this.errorMessage = "admin.companyLoadError";
         } else {
           this.companies = (data ?? []) as Company[];
         }
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.loading = false;
+        this.loadError = true;
+        this.errorMessage = "admin.companyLoadError";
         this.cdr.detectChanges();
       },
     });
@@ -62,7 +83,14 @@ export class CompaniesManagement implements OnInit {
     if (this.updating || company.statut === newStatus) {
       return;
     }
+    if (
+      newStatus === "bloquee" &&
+      !confirm(this.lang.t("admin.blockConfirm"))
+    ) {
+      return;
+    }
     this.updating = true;
+    this.errorMessage = "";
     from(
       supabase
         .from("companies")
@@ -72,11 +100,16 @@ export class CompaniesManagement implements OnInit {
       next: ({ error }) => {
         this.updating = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = "admin.companyUpdateError";
           this.cdr.detectChanges();
           return;
         }
         company.statut = newStatus;
+        this.cdr.detectChanges();
+      },
+      error: () => {
+        this.updating = false;
+        this.errorMessage = "admin.companyUpdateError";
         this.cdr.detectChanges();
       },
     });

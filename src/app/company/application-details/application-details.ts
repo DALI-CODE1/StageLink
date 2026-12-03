@@ -3,6 +3,7 @@ import { ChangeDetectorRef, Component, inject, OnInit } from "@angular/core";
 import { ActivatedRoute, RouterLink } from "@angular/router";
 import { MatButtonModule } from "@angular/material/button";
 import { MatCardModule } from "@angular/material/card";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { isLateApplication } from "../../core/late-check";
@@ -36,7 +37,7 @@ interface HistoryRow {
 
 @Component({
   selector: "app-application-details",
-  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule , TranslatePipe],
+  imports: [DatePipe, RouterLink, MatButtonModule, MatCardModule, MatIconModule, TranslatePipe],
   templateUrl: "./application-details.html",
   styleUrl: "./application-details.css",
 })
@@ -46,26 +47,41 @@ export class ApplicationDetails implements OnInit {
   private lang = inject(LanguageService);
 
   loading = true;
+  loadError = false;
   updating = false;
   errorMessage = "";
+  statusMessage = "";
   application: Application | null = null;
   studentProfile: StudentProfile | null = null;
   history: HistoryRow[] = [];
+  private applicationId = "";
 
   ngOnInit(): void {
-    const id = this.route.snapshot.paramMap.get("id") ?? "";
+    this.applicationId = this.route.snapshot.paramMap.get("id") ?? "";
+    this.loadData();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.errorMessage = "";
+    this.application = null;
+    this.studentProfile = null;
+    this.history = [];
+    this.loadData();
+  }
+
+  private loadData(): void {
     from(
       supabase
         .from("applications")
         .select("*, offers(titre), profiles(nom, email)")
-        .eq("id", id)
+        .eq("id", this.applicationId)
         .maybeSingle(),
     ).subscribe({
       next: ({ data, error }) => {
         if (error || !data) {
-          this.loading = false;
-          this.errorMessage = error?.message ?? "Application not found.";
-          this.cdr.detectChanges();
+          this.showLoadError(error ? "appDetails.loadError" : "appDetails.notFound");
           return;
         }
         this.application = data as Application;
@@ -76,25 +92,43 @@ export class ApplicationDetails implements OnInit {
             .eq("id", this.application.student_id)
             .maybeSingle(),
         ).subscribe({
-          next: ({ data: profile }) => {
+          next: ({ data: profile, error: profileError }) => {
+            if (profileError) {
+              this.showLoadError("appDetails.loadError");
+              return;
+            }
             this.studentProfile = profile as StudentProfile | null;
             from(
               supabase
                 .from("status_history")
                 .select("*")
-                .eq("application_id", id)
+                .eq("application_id", this.applicationId)
                 .order("created_at", { ascending: true }),
             ).subscribe({
-              next: ({ data: rows }) => {
+              next: ({ data: rows, error: historyError }) => {
+                if (historyError) {
+                  this.showLoadError("appDetails.loadError");
+                  return;
+                }
                 this.loading = false;
                 this.history = (rows ?? []) as HistoryRow[];
                 this.cdr.detectChanges();
               },
+              error: () => this.showLoadError("appDetails.loadError"),
             });
           },
+          error: () => this.showLoadError("appDetails.loadError"),
         });
       },
+      error: () => this.showLoadError("appDetails.loadError"),
     });
+  }
+
+  private showLoadError(message: string): void {
+    this.loading = false;
+    this.loadError = true;
+    this.errorMessage = message;
+    this.cdr.detectChanges();
   }
 
   statusLabel(statut: string): string {
@@ -106,6 +140,31 @@ export class ApplicationDetails implements OnInit {
       refusee: "apps.status.rejected",
     };
     return this.lang.t(map[statut] ?? statut);
+  }
+
+  specialtyLabel(value: string): string {
+    const map: Record<string, string> = {
+      "Developpement Web": "profile.specialty.web",
+      "Developpement Mobile": "profile.specialty.mobile",
+      "Data / IA": "profile.specialty.data",
+      Reseaux: "profile.specialty.networks",
+      Cybersecurite: "profile.specialty.cybersecurity",
+      "Design UI/UX": "profile.specialty.design",
+      Autre: "profile.specialty.other",
+    };
+    return this.lang.t(map[value] ?? value);
+  }
+
+  levelLabel(value: string): string {
+    const map: Record<string, string> = {
+      "1ere annee": "profile.level.firstYear",
+      "2eme annee": "profile.level.secondYear",
+      "3eme annee": "profile.level.thirdYear",
+      Licence: "profile.level.bachelor",
+      Master: "profile.level.master",
+      Ingenieur: "profile.level.engineering",
+    };
+    return this.lang.t(map[value] ?? value);
   }
 
   isLate(): boolean {
@@ -141,7 +200,15 @@ export class ApplicationDetails implements OnInit {
     ) {
       return;
     }
+    if (
+      newStatus === "refusee" &&
+      !confirm(this.lang.t("appDetails.rejectConfirm"))
+    ) {
+      return;
+    }
     this.updating = true;
+    this.errorMessage = "";
+    this.statusMessage = "";
     const appId = this.application.id;
     from(
       supabase
@@ -152,7 +219,7 @@ export class ApplicationDetails implements OnInit {
       next: ({ error }) => {
         if (error) {
           this.updating = false;
-          this.errorMessage = error.message;
+          this.errorMessage = "appDetails.updateError";
           this.cdr.detectChanges();
           return;
         }
@@ -174,9 +241,15 @@ export class ApplicationDetails implements OnInit {
                 },
               ];
             }
+            this.statusMessage = "appDetails.statusUpdated";
             this.cdr.detectChanges();
           },
         });
+      },
+      error: () => {
+        this.updating = false;
+        this.errorMessage = "appDetails.updateError";
+        this.cdr.detectChanges();
       },
     });
   }

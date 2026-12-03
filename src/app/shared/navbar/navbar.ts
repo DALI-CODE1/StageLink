@@ -1,17 +1,27 @@
 import { ChangeDetectorRef, Component, inject, OnInit } from '@angular/core';
-import { Router, RouterLink } from '@angular/router';
+import { Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { AuthService, Profile } from '../../core/auth.service';
 import { AsyncPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
 import { ThemeService } from '../../core/theme.service';
 import { TranslatePipe } from '../../core/translate.pipe';
 import { LanguageService } from '../../core/language.service';
 
 @Component({
   selector: 'app-navbar',
-  imports: [RouterLink, MatButtonModule, MatToolbarModule, AsyncPipe, MatIconModule, TranslatePipe],
+  imports: [
+    RouterLink,
+    RouterLinkActive,
+    MatButtonModule,
+    MatToolbarModule,
+    MatMenuModule,
+    AsyncPipe,
+    MatIconModule,
+    TranslatePipe
+  ],
   templateUrl: './navbar.html',
   styleUrl: './navbar.css'
 })

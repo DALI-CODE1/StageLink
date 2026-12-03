@@ -1,33 +1,107 @@
-<div class="offers-header">
-  <h2>{{ 'myOffers.title' | translate }}</h2>
-  <a mat-raised-button color="primary" routerLink="/company/offers/new">{{ 'myOffers.new' | translate }}</a>
-</div>
+<header class="page-heading">
+  <div>
+    <h1>{{ 'myOffers.title' | translate }}</h1>
+  </div>
+  <a mat-flat-button color="primary" routerLink="/company/offers/new">
+    {{ 'myOffers.new' | translate }}
+  </a>
+</header>
+
+@if (deletedMessage) {
+  <p class="feedback saved" role="status">{{ deletedMessage | translate }}</p>
+}
 
 @if (loading) {
-  <p>{{ 'myOffers.loading' | translate }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'myOffers.loading' | translate">
+    <div class="offers-grid" aria-hidden="true">
+      @for (item of [1, 2, 3]; track item) {
+        <mat-card class="offer-skeleton">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line skeleton-subtitle"></span>
+          <span class="skeleton-line skeleton-detail"></span>
+          <span class="skeleton-line skeleton-detail"></span>
+          <span class="skeleton-action"></span>
+        </mat-card>
+      }
+    </div>
+  </section>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    @if (errorMessage === 'myOffers.createProfileFirst') {
+      <a mat-flat-button color="primary" routerLink="/company/profile">
+        {{ 'company.title' | translate }}
+      </a>
+    } @else {
+      <button mat-flat-button color="primary" type="button" (click)="loadOffers()">
+        {{ 'myOffers.retry' | translate }}
+      </button>
+    }
+  </section>
 } @else if (offers.length === 0) {
-  <p>{{ 'myOffers.noOffers' | translate }}</p>
+  <section class="state-panel empty-state">
+    <mat-icon aria-hidden="true">work_outline</mat-icon>
+    <p>{{ 'myOffers.noOffers' | translate }}</p>
+    <a mat-flat-button color="primary" routerLink="/company/offers/new">
+      {{ 'myOffers.new' | translate }}
+    </a>
+  </section>
 } @else {
   <div class="offers-grid">
     @for (offer of offers; track offer.id) {
       <mat-card class="offer-card">
         <mat-card-header>
-          <mat-card-title>{{ offer.titre }}</mat-card-title>
-          <mat-card-subtitle>{{ offer.domaine }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</mat-card-subtitle>
+          <h2 mat-card-title>{{ offer.titre }}</h2>
+          <mat-card-subtitle>
+            <span>{{ offer.domaine }}</span>
+            <span class="separator" aria-hidden="true"></span>
+            <span>{{ (offer.type === 'pfe' ? 'offers.type.pfe' : 'offers.type.stage') | translate }}</span>
+          </mat-card-subtitle>
         </mat-card-header>
+
         <mat-card-content>
-          <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.nb_places }} {{ 'offers.places' | translate }}</p>
-          <p>{{ 'myOffers.status' | translate }}: {{ offer.statut }}</p>
+          <div class="offer-meta">
+            <span>
+              <mat-icon aria-hidden="true">location_on</mat-icon>
+              {{ offer.ville }}
+            </span>
+            <span>
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              {{ offer.duree }}
+            </span>
+            <span>
+              <mat-icon aria-hidden="true">people_outline</mat-icon>
+              {{ offer.nb_places }} {{ 'offers.places' | translate }}
+            </span>
+          </div>
+          <p class="offer-status">
+            <span>{{ 'myOffers.status' | translate }}</span>
+            <span
+              class="status-badge"
+              [class.status-open]="offer.statut === 'ouverte'"
+              [class.status-closed]="offer.statut !== 'ouverte'"
+            >
+              {{ statusLabel(offer.statut) }}
+            </span>
+          </p>
           @if (offer.date_limite) {
-            <p>{{ 'offers.deadline' | translate }}: {{ offer.date_limite }}</p>
+            <p class="deadline">
+              {{ 'offers.deadline' | translate }}: {{ offer.date_limite }}
+            </p>
           }
         </mat-card-content>
+
         <mat-card-actions>
-          <a mat-button [routerLink]="['/company/offers', offer.id, 'edit']">{{ 'common.edit' | translate }}</a>
-          <a mat-button [routerLink]="['/company/offers', offer.id, 'applications']">{{ 'myOffers.applications' | translate }}</a>
-          <button mat-button color="warn" (click)="deleteOffer(offer.id)">{{ 'common.delete' | translate }}</button>
+          <a mat-button [routerLink]="['/company/offers', offer.id, 'edit']">
+            {{ 'common.edit' | translate }}
+          </a>
+          <a mat-button [routerLink]="['/company/offers', offer.id, 'applications']">
+            {{ 'myOffers.applications' | translate }}
+          </a>
+          <button mat-button type="button" class="delete-button" (click)="deleteOffer(offer.id)">
+            {{ 'common.delete' | translate }}
+          </button>
         </mat-card-actions>
       </mat-card>
     }

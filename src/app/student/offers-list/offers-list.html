@@ -1,61 +1,121 @@
-<h2>{{ 'offers.findTitle' | translate }}</h2>
+<section class="page-heading">
+  <h1>{{ 'offers.findTitle' | translate }}</h1>
+</section>
 
-<form [formGroup]="filters" class="filters">
-  <mat-form-field appearance="outline">
-    <mat-label>{{ 'offers.domain' | translate }}</mat-label>
-    <mat-select formControlName="domaine">
-      <mat-option value="">{{ 'offers.allDomains' | translate }}</mat-option>
-      @for (d of domaines; track d) {
-        <mat-option [value]="d">{{ d }}</mat-option>
-      }
-    </mat-select>
-  </mat-form-field>
+<details class="filter-panel" open>
+  <summary>
+    <mat-icon aria-hidden="true">tune</mat-icon>
+    <span>{{ 'offers.filters' | translate }}</span>
+    <mat-icon class="disclosure-icon" aria-hidden="true">expand_more</mat-icon>
+  </summary>
 
-  <mat-form-field appearance="outline">
-    <mat-label>{{ 'offers.city' | translate }}</mat-label>
-    <input matInput formControlName="ville" placeholder="Tunis" />
-  </mat-form-field>
+  <form [formGroup]="filters" class="filters">
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'offers.domain' | translate }}</mat-label>
+      <mat-select formControlName="domaine">
+        <mat-option value="">{{ 'offers.allDomains' | translate }}</mat-option>
+        @for (domain of domaines; track domain.value) {
+          <mat-option [value]="domain.value">{{ domain.label | translate }}</mat-option>
+        }
+      </mat-select>
+    </mat-form-field>
 
-  <mat-form-field appearance="outline">
-    <mat-label>{{ 'offers.duration' | translate }}</mat-label>
-    <input matInput formControlName="duree" placeholder="3 months" />
-  </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'offers.city' | translate }}</mat-label>
+      <input matInput formControlName="ville" />
+    </mat-form-field>
 
-  <mat-form-field appearance="outline">
-    <mat-label>{{ 'offers.type' | translate }}</mat-label>
-    <mat-select formControlName="type">
-      <mat-option value="">{{ 'offers.allTypes' | translate }}</mat-option>
-      <mat-option value="stage">Stage</mat-option>
-      <mat-option value="pfe">PFE</mat-option>
-    </mat-select>
-  </mat-form-field>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'offers.duration' | translate }}</mat-label>
+      <input matInput formControlName="duree" />
+    </mat-form-field>
 
-  <button mat-button type="button" (click)="clearFilters()">{{ 'offers.clearFilters' | translate }}</button>
-</form>
+    <mat-form-field appearance="outline">
+      <mat-label>{{ 'offers.type' | translate }}</mat-label>
+      <mat-select formControlName="type">
+        <mat-option value="">{{ 'offers.allTypes' | translate }}</mat-option>
+        <mat-option value="stage">{{ 'offers.type.stage' | translate }}</mat-option>
+        <mat-option value="pfe">{{ 'offers.type.pfe' | translate }}</mat-option>
+      </mat-select>
+    </mat-form-field>
+
+    <button mat-button type="button" class="clear-filters" (click)="clearFilters()">
+      {{ 'offers.clearFilters' | translate }}
+    </button>
+  </form>
+</details>
 
 @if (loading) {
-  <p>{{ 'offers.loading' | translate }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'offers.loading' | translate">
+    <div class="offers-grid" aria-hidden="true">
+      @for (item of [1, 2, 3]; track item) {
+        <mat-card class="offer-skeleton">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line skeleton-subtitle"></span>
+          <span class="skeleton-line skeleton-detail"></span>
+          <span class="skeleton-line skeleton-detail"></span>
+          <span class="skeleton-action"></span>
+        </mat-card>
+      }
+    </div>
+  </section>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    <button mat-flat-button color="primary" type="button" (click)="retryOffers()">
+      {{ 'offers.retry' | translate }}
+    </button>
+  </section>
 } @else if (filteredOffers.length === 0) {
-  <p>{{ 'offers.noOffers' | translate }}</p>
+  <section class="state-panel empty-state">
+    <mat-icon aria-hidden="true">search_off</mat-icon>
+    <p>{{ 'offers.noOffers' | translate }}</p>
+    <button mat-button type="button" (click)="clearFilters()">
+      {{ 'offers.clearFilters' | translate }}
+    </button>
+  </section>
 } @else {
   <div class="offers-grid">
     @for (offer of filteredOffers; track offer.id) {
       <mat-card class="offer-card">
         <mat-card-header>
           <mat-card-title>{{ offer.titre }}</mat-card-title>
-          <mat-card-subtitle>{{ offer.companies?.nom }} - {{ offer.domaine }}</mat-card-subtitle>
+          <mat-card-subtitle>
+            <span>{{ offer.companies?.nom }}</span>
+            <span class="separator" aria-hidden="true"></span>
+            <span>{{ offer.domaine }}</span>
+          </mat-card-subtitle>
         </mat-card-header>
+
         <mat-card-content>
-          <p>{{ offer.ville }} - {{ offer.duree }} - {{ offer.type === 'pfe' ? 'PFE' : 'Stage' }}</p>
-          <p>{{ offer.nb_places }} {{ 'offers.places' | translate }}</p>
+          <div class="offer-meta">
+            <span>
+              <mat-icon aria-hidden="true">location_on</mat-icon>
+              {{ offer.ville }}
+            </span>
+            <span>
+              <mat-icon aria-hidden="true">schedule</mat-icon>
+              {{ offer.duree }}
+            </span>
+            <span>
+              <mat-icon aria-hidden="true">work_outline</mat-icon>
+              {{ (offer.type === 'pfe' ? 'offers.type.pfe' : 'offers.type.stage') | translate }}
+            </span>
+          </div>
+
+          <p class="places">{{ offer.nb_places }} {{ 'offers.places' | translate }}</p>
           @if (offer.date_limite) {
-            <p>{{ 'offers.deadline' | translate }}: {{ offer.date_limite }}</p>
+            <p class="deadline">
+              {{ 'offers.deadline' | translate }}: {{ offer.date_limite }}
+            </p>
           }
         </mat-card-content>
+
         <mat-card-actions>
-          <a mat-button [routerLink]="['/student/offers', offer.id]">{{ 'offers.viewDetails' | translate }}</a>
+          <a mat-flat-button color="primary" [routerLink]="['/student/offers', offer.id]">
+            {{ 'offers.viewDetails' | translate }}
+          </a>
         </mat-card-actions>
       </mat-card>
     }

@@ -1,25 +1,91 @@
-<h2>{{ 'apps.title' | translate }}</h2>
+<header class="page-heading">
+  <h1>{{ 'apps.title' | translate }}</h1>
+</header>
 
 @if (loading) {
-  <p>{{ 'apps.loading' | translate }}</p>
+  <section class="loading-state" role="status" [attr.aria-label]="'apps.loading' | translate">
+    <div class="applications-grid" aria-hidden="true">
+      @for (item of [1, 2, 3]; track item) {
+        <mat-card class="application-skeleton">
+          <span class="skeleton-line skeleton-title"></span>
+          <span class="skeleton-line skeleton-subtitle"></span>
+          <span class="skeleton-line skeleton-section"></span>
+          <span class="skeleton-line skeleton-copy"></span>
+        </mat-card>
+      }
+    </div>
+  </section>
 } @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
+  <section class="state-panel error-state" role="alert">
+    <mat-icon aria-hidden="true">cloud_off</mat-icon>
+    <p>{{ errorMessage | translate }}</p>
+    <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+      {{ 'apps.retry' | translate }}
+    </button>
+  </section>
 } @else if (applications.length === 0) {
-  <p>{{ 'apps.noApps' | translate }}</p>
+  <section class="state-panel empty-state">
+    <mat-icon aria-hidden="true">description</mat-icon>
+    <p>{{ 'apps.noApps' | translate }}</p>
+    <a mat-flat-button color="primary" routerLink="/student/offers">
+      {{ 'offers.findTitle' | translate }}
+    </a>
+  </section>
 } @else {
-  <div class="applications-list">
+  <div class="applications-grid">
     @for (app of applications; track app.id) {
       <mat-card class="application-card">
         <mat-card-header>
-          <mat-card-title>{{ app.offers?.titre }}</mat-card-title>
+          <h2 mat-card-title>{{ app.offers?.titre }}</h2>
           <mat-card-subtitle>{{ app.offers?.companies?.nom }}</mat-card-subtitle>
         </mat-card-header>
+
         <mat-card-content>
-          <p>{{ 'apps.statusLabel' | translate }}: <strong>{{ statusLabel(app.statut) }}</strong></p>
-          @if (isLate(app)) {
-            <p class="late">{{ 'apps.late' | translate }}</p>
-          }
-          <p>{{ 'apps.sentOn' | translate }}: {{ app.created_at | date:'mediumDate' }}</p>
+          <div class="application-status-row">
+            <span class="status-label">{{ 'apps.statusLabel' | translate }}</span>
+            <span
+              class="status-badge"
+              [class.status-sent]="app.statut === 'envoyee'"
+              [class.status-viewed]="app.statut === 'vue'"
+              [class.status-interview]="app.statut === 'entretien'"
+              [class.status-accepted]="app.statut === 'acceptee'"
+              [class.status-rejected]="app.statut === 'refusee'"
+            >
+              {{ statusLabel(app.statut) }}
+            </span>
+            @if (isLate(app)) {
+              <span class="late-badge">
+                <mat-icon aria-hidden="true">schedule</mat-icon>
+                {{ 'apps.late' | translate }}
+              </span>
+            }
+          </div>
+
+          <section class="timeline-section" [attr.aria-label]="'apps.timeline' | translate">
+            <h3>{{ 'apps.timeline' | translate }}</h3>
+            <ol class="timeline">
+              <li class="timeline-item">
+                <span class="timeline-marker status-sent" aria-hidden="true"></span>
+                <div>
+                  <h4>{{ 'apps.status.sent' | translate }}</h4>
+                  <time [attr.datetime]="app.created_at">
+                    {{ app.created_at | date:'mediumDate' }}
+                  </time>
+                </div>
+              </li>
+              @if (interviewDate(app); as interviewAt) {
+                <li class="timeline-item">
+                  <span class="timeline-marker status-interview" aria-hidden="true"></span>
+                  <div>
+                    <h4>{{ 'apps.status.interview' | translate }}</h4>
+                    <time [attr.datetime]="interviewAt">
+                      {{ interviewAt | date:'mediumDate' }}
+                    </time>
+                  </div>
+                </li>
+              }
+            </ol>
+          </section>
         </mat-card-content>
       </mat-card>
     }

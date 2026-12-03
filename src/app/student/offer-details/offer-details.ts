@@ -6,6 +6,7 @@ import { MatCardModule } from "@angular/material/card";
 import { MatChipsModule } from "@angular/material/chips";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -40,6 +41,7 @@ interface Offer {
     MatChipsModule,
     MatFormFieldModule,
     MatInputModule,
+    MatIconModule,
     TranslatePipe
   ],
   templateUrl: "./offer-details.html",
@@ -52,6 +54,7 @@ export class OfferDetails implements OnInit {
 
   loading = true;
   applying = false;
+  loadError = false;
   errorMessage = "";
   savedMessage = "";
   offer: Offer | null = null;
@@ -109,6 +112,18 @@ export class OfferDetails implements OnInit {
   }
 
   ngOnInit(): void {
+    this.loadOffer();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.errorMessage = "";
+    this.offer = null;
+    this.loadOffer();
+  }
+
+  private loadOffer(): void {
     const id = this.route.snapshot.paramMap.get("id") ?? "";
     from(
       supabase
@@ -119,20 +134,23 @@ export class OfferDetails implements OnInit {
     ).subscribe({
       next: ({ data, error }) => {
         if (error) {
-          this.loading = false;
-          this.errorMessage = error.message;
-          this.cdr.detectChanges();
+          this.showLoadError();
           return;
         }
         if (!data) {
           this.loading = false;
-          this.errorMessage = "Offer not found.";
+          this.loadError = true;
+          this.errorMessage = "details.notFound";
           this.cdr.detectChanges();
           return;
         }
         this.offer = data as Offer;
         from(supabase.auth.getSession()).subscribe({
-          next: ({ data: sessionData }) => {
+          next: ({ data: sessionData, error: sessionError }) => {
+            if (sessionError) {
+              this.showLoadError();
+              return;
+            }
             if (!sessionData.session) {
               this.loading = false;
               this.cdr.detectChanges();
@@ -146,7 +164,11 @@ export class OfferDetails implements OnInit {
                 .eq("id", this.userId)
                 .maybeSingle(),
             ).subscribe({
-              next: ({ data: profile }) => {
+              next: ({ data: profile, error: profileError }) => {
+                if (profileError) {
+                  this.showLoadError();
+                  return;
+                }
                 this.cvUrl = profile?.cv_url ?? '';
                 this.studentSkills = profile?.competences ?? [];
                 from(
@@ -157,18 +179,33 @@ export class OfferDetails implements OnInit {
                     .eq("student_id", this.userId)
                     .maybeSingle(),
                 ).subscribe({
-                  next: ({ data: existing }) => {
+                  next: ({ data: existing, error: applicationError }) => {
+                    if (applicationError) {
+                      this.showLoadError();
+                      return;
+                    }
                     this.loading = false;
                     this.alreadyApplied = !!existing;
                     this.cdr.detectChanges();
                   },
+                  error: () => this.showLoadError(),
                 });
               },
+              error: () => this.showLoadError(),
             });
           },
+          error: () => this.showLoadError(),
         });
       },
+      error: () => this.showLoadError(),
     });
+  }
+
+  private showLoadError(): void {
+    this.loading = false;
+    this.loadError = true;
+    this.errorMessage = "details.loadError";
+    this.cdr.detectChanges();
   }
 
   apply(): void {
@@ -193,8 +230,7 @@ export class OfferDetails implements OnInit {
       next: ({ data, error }) => {
         if (error || !data) {
           this.applying = false;
-          this.errorMessage =
-            error?.message ?? "Something went wrong. Please try again.";
+          this.errorMessage = "details.applyError";
           this.cdr.detectChanges();
           return;
         }
@@ -206,14 +242,14 @@ export class OfferDetails implements OnInit {
           next: () => {
             this.applying = false;
             this.alreadyApplied = true;
-            this.savedMessage = "Application sent.";
+            this.savedMessage = "details.applicationSent";
             this.cdr.detectChanges();
           },
         });
       },
       error: () => {
         this.applying = false;
-        this.errorMessage = "Something went wrong. Please try again.";
+        this.errorMessage = "details.applyError";
         this.cdr.detectChanges();
       },
     });

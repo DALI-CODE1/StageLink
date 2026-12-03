@@ -5,6 +5,7 @@ import { MatCardModule } from "@angular/material/card";
 import { MatFormFieldModule } from "@angular/material/form-field";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
+import { MatIconModule } from "@angular/material/icon";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { TranslatePipe } from '../../core/translate.pipe';
@@ -18,6 +19,7 @@ import { TranslatePipe } from '../../core/translate.pipe';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
+    MatIconModule,
     TranslatePipe
   ],
   templateUrl: "./profile.html",
@@ -28,6 +30,7 @@ export class Profile implements OnInit {
   private cdr = inject(ChangeDetectorRef);
 
   loading = true;
+  loadError = false;
   saving = false;
   savedMessage = "";
   errorMessage = "";
@@ -36,21 +39,21 @@ export class Profile implements OnInit {
   uploadingCv = false;
 
   specialites = [
-    "Developpement Web",
-    "Developpement Mobile",
-    "Data / IA",
-    "Reseaux",
-    "Cybersecurite",
-    "Design UI/UX",
-    "Autre",
+    { value: "Developpement Web", label: "profile.specialty.web" },
+    { value: "Developpement Mobile", label: "profile.specialty.mobile" },
+    { value: "Data / IA", label: "profile.specialty.data" },
+    { value: "Reseaux", label: "profile.specialty.networks" },
+    { value: "Cybersecurite", label: "profile.specialty.cybersecurity" },
+    { value: "Design UI/UX", label: "profile.specialty.design" },
+    { value: "Autre", label: "profile.specialty.other" },
   ];
   niveaux = [
-    "1ere annee",
-    "2eme annee",
-    "3eme annee",
-    "Licence",
-    "Master",
-    "Ingenieur",
+    { value: "1ere annee", label: "profile.level.firstYear" },
+    { value: "2eme annee", label: "profile.level.secondYear" },
+    { value: "3eme annee", label: "profile.level.thirdYear" },
+    { value: "Licence", label: "profile.level.bachelor" },
+    { value: "Master", label: "profile.level.master" },
+    { value: "Ingenieur", label: "profile.level.engineering" },
   ];
 
   form = this.fb.group({
@@ -61,8 +64,23 @@ export class Profile implements OnInit {
   });
 
   ngOnInit(): void {
+    this.loadProfile();
+  }
+
+  retryLoad(): void {
+    this.loading = true;
+    this.loadError = false;
+    this.errorMessage = "";
+    this.loadProfile();
+  }
+
+  private loadProfile(): void {
     from(supabase.auth.getSession()).subscribe({
-      next: ({ data }) => {
+      next: ({ data, error }) => {
+        if (error) {
+          this.showLoadError();
+          return;
+        }
         if (!data.session) {
           this.loading = false;
           this.cdr.detectChanges();
@@ -76,8 +94,14 @@ export class Profile implements OnInit {
             .eq("id", this.userId)
             .maybeSingle(),
         ).subscribe({
-          next: ({ data: profile }) => {
+          next: ({ data: profile, error: profileError }) => {
             this.loading = false;
+            if (profileError) {
+              this.loadError = true;
+              this.errorMessage = "profile.loadError";
+              this.cdr.detectChanges();
+              return;
+            }
             if (profile) {
               this.form.patchValue({
                 specialite: profile.specialite ?? "",
@@ -89,14 +113,18 @@ export class Profile implements OnInit {
             this.cvUrl = profile?.cv_url ?? "";
             this.cdr.detectChanges();
           },
-          error: () => {
-            this.loading = false;
-            this.errorMessage = "Could not load your profile.";
-            this.cdr.detectChanges();
-          },
+          error: () => this.showLoadError(),
         });
       },
+      error: () => this.showLoadError(),
     });
+  }
+
+  private showLoadError(): void {
+    this.loading = false;
+    this.loadError = true;
+    this.errorMessage = "profile.loadError";
+    this.cdr.detectChanges();
   }
 
   save(): void {
@@ -125,15 +153,15 @@ export class Profile implements OnInit {
       next: ({ error }) => {
         this.saving = false;
         if (error) {
-          this.errorMessage = error.message;
+          this.errorMessage = "profile.requestError";
         } else {
-          this.savedMessage = "Profile saved.";
+          this.savedMessage = "profile.saved";
         }
         this.cdr.detectChanges();
       },
       error: () => {
         this.saving = false;
-        this.errorMessage = "Something went wrong. Please try again.";
+        this.errorMessage = "profile.requestError";
         this.cdr.detectChanges();
       },
     });
@@ -148,7 +176,7 @@ export class Profile implements OnInit {
       return;
     }
     if (file.type !== "application/pdf") {
-      this.errorMessage = "Please choose a PDF file.";
+      this.errorMessage = "profile.pdfOnly";
       this.cdr.detectChanges();
       return;
     }
@@ -163,7 +191,7 @@ export class Profile implements OnInit {
       next: ({ error }) => {
         if (error) {
           this.uploadingCv = false;
-          this.errorMessage = error.message;
+          this.errorMessage = "profile.requestError";
           this.cdr.detectChanges();
           return;
         }
@@ -181,17 +209,22 @@ export class Profile implements OnInit {
           next: ({ error: updateError }) => {
             this.uploadingCv = false;
             if (updateError) {
-              this.errorMessage = updateError.message;
+              this.errorMessage = "profile.requestError";
             } else {
-              this.savedMessage = "CV uploaded.";
+              this.savedMessage = "profile.cvUploaded";
             }
+            this.cdr.detectChanges();
+          },
+          error: () => {
+            this.uploadingCv = false;
+            this.errorMessage = "profile.requestError";
             this.cdr.detectChanges();
           },
         });
       },
       error: () => {
         this.uploadingCv = false;
-        this.errorMessage = "Something went wrong. Please try again.";
+        this.errorMessage = "profile.requestError";
         this.cdr.detectChanges();
       },
     });

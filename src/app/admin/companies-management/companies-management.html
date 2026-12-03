@@ -1,31 +1,102 @@
-<h2>{{ 'admin.companies' | translate }}</h2>
+<section class="companies-page" aria-labelledby="companies-title">
+  <header class="page-header">
+    <h1 id="companies-title">{{ 'admin.companies' | translate }}</h1>
+  </header>
 
-@if (loading) {
-  <p>{{ 'admin.loadingCompanies' | translate }}</p>
-} @else if (errorMessage) {
-  <p class="error">{{ errorMessage }}</p>
-} @else if (companies.length === 0) {
-  <p>{{ 'admin.noCompanies' | translate }}</p>
-} @else {
-  <div class="companies-list">
-    @for (company of companies; track company.id) {
-      <mat-card class="company-card">
-        <mat-card-header>
-          <mat-card-title>{{ company.nom }}</mat-card-title>
-          <mat-card-subtitle>{{ company.secteur }} - {{ company.ville }}</mat-card-subtitle>
-        </mat-card-header>
-        <mat-card-content>
-          <p>{{ 'company.statusLabel' | translate }}: <strong>{{ statusLabel(company.statut) }}</strong></p>
-        </mat-card-content>
-        <mat-card-actions>
-          @if (company.statut !== 'approuvee') {
-            <button mat-raised-button color="primary" (click)="changeStatus(company, 'approuvee')" [disabled]="updating">{{ 'admin.approve' | translate }}</button>
-          }
-          @if (company.statut !== 'bloquee') {
-            <button mat-raised-button color="warn" (click)="changeStatus(company, 'bloquee')" [disabled]="updating">{{ 'admin.block' | translate }}</button>
-          }
-        </mat-card-actions>
-      </mat-card>
-    }
-  </div>
-}
+  @if (errorMessage && !loadError) {
+    <p class="inline-error" role="alert">{{ errorMessage | translate }}</p>
+  }
+
+  @if (loading) {
+    <div class="companies-grid" role="status" [attr.aria-label]="'admin.loadingCompanies' | translate">
+      @for (card of [1, 2, 3]; track card) {
+        <mat-card class="company-card skeleton-card" aria-hidden="true">
+          <div class="skeleton skeleton-heading"></div>
+          <div class="skeleton skeleton-line"></div>
+          <div class="skeleton skeleton-line short"></div>
+          <div class="skeleton skeleton-actions"></div>
+        </mat-card>
+      }
+    </div>
+  } @else if (loadError) {
+    <section class="state-card error-state" role="alert">
+      <mat-icon aria-hidden="true">error_outline</mat-icon>
+      <h2>{{ errorMessage | translate }}</h2>
+      <button mat-flat-button type="button" (click)="retryLoad()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'admin.retry' | translate }}
+      </button>
+    </section>
+  } @else if (companies.length === 0) {
+    <section class="state-card empty-state">
+      <mat-icon aria-hidden="true">business</mat-icon>
+      <h2>{{ 'admin.noCompanies' | translate }}</h2>
+      <button mat-stroked-button type="button" (click)="retryLoad()">
+        <mat-icon aria-hidden="true">refresh</mat-icon>
+        {{ 'admin.refreshCompanies' | translate }}
+      </button>
+    </section>
+  } @else {
+    <div class="companies-grid">
+      @for (company of companies; track company.id) {
+        <mat-card class="company-card">
+          <div class="company-card-header">
+            <div class="company-identity">
+              <span class="company-avatar" aria-hidden="true">
+                <mat-icon>business</mat-icon>
+              </span>
+              <div class="company-heading">
+                <h2>{{ company.nom }}</h2>
+                <span
+                  class="status-badge"
+                  [class.status-pending]="company.statut === 'en_attente'"
+                  [class.status-approved]="company.statut === 'approuvee'"
+                  [class.status-blocked]="company.statut === 'bloquee'"
+                >{{ statusLabel(company.statut) }}</span>
+              </div>
+            </div>
+          </div>
+          <dl class="company-details">
+            @if (company.secteur) {
+              <div>
+                <dt>{{ 'admin.companySector' | translate }}</dt>
+                <dd>{{ company.secteur }}</dd>
+              </div>
+            }
+            @if (company.ville) {
+              <div>
+                <dt>{{ 'admin.companyCity' | translate }}</dt>
+                <dd>{{ company.ville }}</dd>
+              </div>
+            }
+          </dl>
+          <div class="company-actions">
+            @if (company.statut !== 'approuvee') {
+              <button
+                mat-flat-button
+                type="button"
+                (click)="changeStatus(company, 'approuvee')"
+                [disabled]="updating"
+              >
+                <mat-icon aria-hidden="true">check</mat-icon>
+                {{ 'admin.approve' | translate }}
+              </button>
+            }
+            @if (company.statut !== 'bloquee') {
+              <button
+                mat-stroked-button
+                type="button"
+                class="block-button"
+                (click)="changeStatus(company, 'bloquee')"
+                [disabled]="updating"
+              >
+                <mat-icon aria-hidden="true">block</mat-icon>
+                {{ 'admin.block' | translate }}
+              </button>
+            }
+          </div>
+        </mat-card>
+      }
+    </div>
+  }
+</section>

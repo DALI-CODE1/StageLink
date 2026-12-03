@@ -1,67 +1,130 @@
 <mat-card class="offer-card">
   <mat-card-header>
-    <mat-card-title>{{ isEdit ? ('addOffer.editTitle' | translate) : ('addOffer.newTitle' | translate) }}</mat-card-title>
+    <h1 mat-card-title>
+      {{ isEdit ? ('addOffer.editTitle' | translate) : ('addOffer.newTitle' | translate) }}
+    </h1>
   </mat-card-header>
 
   <mat-card-content>
     @if (loading) {
-      <p>{{ 'common.loading' | translate }}</p>
+      <section class="loading-state" role="status" [attr.aria-label]="'common.loading' | translate">
+        <div class="offer-skeleton" aria-hidden="true">
+          @for (item of [1, 2, 3, 4, 5]; track item) {
+            <span class="skeleton-field"></span>
+          }
+          <span class="skeleton-action"></span>
+        </div>
+      </section>
+    } @else if (loadError) {
+      <section class="state-panel error-state" role="alert">
+        <mat-icon aria-hidden="true">cloud_off</mat-icon>
+        <p>{{ errorMessage | translate }}</p>
+        <button mat-flat-button color="primary" type="button" (click)="retryLoad()">
+          {{ 'addOffer.retry' | translate }}
+        </button>
+      </section>
+    } @else if (companyProfileMissing) {
+      <section class="state-panel">
+        <mat-icon aria-hidden="true">business</mat-icon>
+        <p>{{ errorMessage | translate }}</p>
+        <a mat-flat-button color="primary" routerLink="/company/profile">
+          {{ 'company.title' | translate }}
+        </a>
+      </section>
     } @else {
-      <form [formGroup]="form" (ngSubmit)="save()">
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.title' | translate }}</mat-label>
-          <input matInput formControlName="titre" />
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.description' | translate }}</mat-label>
-          <textarea matInput formControlName="description" rows="4"></textarea>
-        </mat-form-field>
-
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.domain' | translate }}</mat-label>
-          <mat-select formControlName="domaine">
-            @for (d of domaines; track d) {
-              <mat-option [value]="d">{{ d }}</mat-option>
+      <form [formGroup]="form" (ngSubmit)="save()" [attr.aria-busy]="saving">
+        <div class="offer-fields">
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.title' | translate }}</mat-label>
+            <input matInput id="offer-title" formControlName="titre" />
+            @if (form.get('titre')?.hasError('required') && form.get('titre')?.touched) {
+              <mat-error>{{ 'addOffer.titleRequired' | translate }}</mat-error>
             }
-          </mat-select>
-        </mat-form-field>
+          </mat-form-field>
 
-        <mat-radio-group formControlName="type" aria-label="Type">
-          <mat-radio-button value="stage">Stage</mat-radio-button>
-          <mat-radio-button value="pfe">PFE</mat-radio-button>
-        </mat-radio-group>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.domain' | translate }}</mat-label>
+            <mat-select formControlName="domaine">
+              @for (domain of domaines; track domain.value) {
+                <mat-option [value]="domain.value">
+                  {{ domain.label | translate }}
+                </mat-option>
+              }
+            </mat-select>
+            @if (form.get('domaine')?.hasError('required') && form.get('domaine')?.touched) {
+              <mat-error>{{ 'addOffer.domainRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.skills' | translate }}</mat-label>
-          <input matInput formControlName="competences" placeholder="Angular, TypeScript, SQL" />
-        </mat-form-field>
+          <mat-form-field appearance="outline" class="description-field">
+            <mat-label>{{ 'addOffer.description' | translate }}</mat-label>
+            <textarea matInput id="offer-description" formControlName="description" rows="5"></textarea>
+            @if (form.get('description')?.hasError('required') && form.get('description')?.touched) {
+              <mat-error>{{ 'addOffer.descriptionRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.duration' | translate }}</mat-label>
-          <input matInput formControlName="duree" placeholder="3 months" />
-        </mat-form-field>
+          <div class="type-field">
+            <span class="field-label">{{ 'addOffer.type' | translate }}</span>
+            <mat-radio-group
+              formControlName="type"
+              [attr.aria-label]="'addOffer.type' | translate"
+            >
+              <mat-radio-button value="stage">{{ 'offers.type.stage' | translate }}</mat-radio-button>
+              <mat-radio-button value="pfe">{{ 'offers.type.pfe' | translate }}</mat-radio-button>
+            </mat-radio-group>
+          </div>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.city' | translate }}</mat-label>
-          <input matInput formControlName="ville" placeholder="Tunis" />
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.skills' | translate }}</mat-label>
+            <input matInput id="offer-skills" formControlName="competences" />
+            <mat-hint>{{ 'addOffer.skillsHint' | translate }}</mat-hint>
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.places' | translate }}</mat-label>
-          <input matInput type="number" formControlName="nb_places" min="1" />
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.duration' | translate }}</mat-label>
+            <input matInput id="offer-duration" formControlName="duree" />
+            @if (form.get('duree')?.hasError('required') && form.get('duree')?.touched) {
+              <mat-error>{{ 'addOffer.durationRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
 
-        <mat-form-field appearance="outline">
-          <mat-label>{{ 'addOffer.deadline' | translate }}</mat-label>
-          <input matInput type="date" formControlName="date_limite" />
-        </mat-form-field>
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.city' | translate }}</mat-label>
+            <input matInput id="offer-city" formControlName="ville" autocomplete="address-level2" />
+            @if (form.get('ville')?.hasError('required') && form.get('ville')?.touched) {
+              <mat-error>{{ 'addOffer.cityRequired' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.places' | translate }}</mat-label>
+            <input matInput id="offer-places" type="number" formControlName="nb_places" min="1" />
+            @if (form.get('nb_places')?.hasError('required') && form.get('nb_places')?.touched) {
+              <mat-error>{{ 'addOffer.placesRequired' | translate }}</mat-error>
+            }
+            @if (form.get('nb_places')?.hasError('min') && form.get('nb_places')?.touched) {
+              <mat-error>{{ 'addOffer.placesMin' | translate }}</mat-error>
+            }
+          </mat-form-field>
+
+          <mat-form-field appearance="outline">
+            <mat-label>{{ 'addOffer.deadline' | translate }}</mat-label>
+            <input matInput id="offer-deadline" type="date" formControlName="date_limite" />
+          </mat-form-field>
+        </div>
 
         @if (errorMessage) {
-          <p class="error">{{ errorMessage }}</p>
+          <p class="error" role="alert">{{ errorMessage | translate }}</p>
         }
 
-        <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || saving">
+        <button
+          mat-flat-button
+          color="primary"
+          type="submit"
+          [disabled]="form.invalid || saving"
+          [attr.aria-busy]="saving"
+        >
           {{ saving ? ('addOffer.saving' | translate) : (isEdit ? ('addOffer.saveChanges' | translate) : ('addOffer.publish' | translate)) }}
         </button>
       </form>

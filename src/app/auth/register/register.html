@@ -1,14 +1,20 @@
 <mat-card class="register-card">
   <mat-card-header>
-    <mat-card-title>{{ 'auth.createAccountTitle' | translate }}</mat-card-title>
+    <h1 mat-card-title>{{ 'auth.createAccountTitle' | translate }}</h1>
     <mat-card-subtitle>{{ 'auth.registerSubtitle' | translate }}</mat-card-subtitle>
   </mat-card-header>
 
   <mat-card-content>
-    <form [formGroup]="form" (ngSubmit)="submit()">
+    <form [formGroup]="form" (ngSubmit)="submit()" [attr.aria-busy]="loading">
       <mat-form-field appearance="outline">
         <mat-label>{{ 'auth.name' | translate }}</mat-label>
-        <input matInput formControlName="nom" placeholder="Your name or company name" />
+        <input
+          matInput
+          id="nom"
+          type="text"
+          autocomplete="name"
+          formControlName="nom"
+        />
         @if (form.get('nom')?.hasError('required') && form.get('nom')?.touched) {
           <mat-error>{{ 'auth.nameRequired' | translate }}</mat-error>
         }
@@ -16,7 +22,13 @@
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'auth.email' | translate }}</mat-label>
-        <input matInput type="email" formControlName="email" placeholder="you@example.com" />
+        <input
+          matInput
+          id="email"
+          type="email"
+          autocomplete="email"
+          formControlName="email"
+        />
         @if (form.get('email')?.hasError('required') && form.get('email')?.touched) {
           <mat-error>{{ 'auth.emailRequired' | translate }}</mat-error>
         }
@@ -27,7 +39,13 @@
 
       <mat-form-field appearance="outline">
         <mat-label>{{ 'auth.password' | translate }}</mat-label>
-        <input matInput type="password" formControlName="password" />
+        <input
+          matInput
+          id="password"
+          type="password"
+          autocomplete="new-password"
+          formControlName="password"
+        />
         @if (form.get('password')?.hasError('required') && form.get('password')?.touched) {
           <mat-error>{{ 'auth.passwordRequired' | translate }}</mat-error>
         }
@@ -36,16 +54,25 @@
         }
       </mat-form-field>
 
-      <mat-radio-group formControlName="role" aria-label="I am a">
+      <mat-radio-group
+        formControlName="role"
+        [attr.aria-label]="'auth.roleLabel' | translate"
+      >
         <mat-radio-button value="etudiant">{{ 'auth.student' | translate }}</mat-radio-button>
         <mat-radio-button value="entreprise">{{ 'auth.company' | translate }}</mat-radio-button>
       </mat-radio-group>
 
       @if (errorMessage) {
-        <p class="error">{{ errorMessage }}</p>
+        <p class="error" role="alert">{{ errorMessage | translate }}</p>
       }
 
-      <button mat-raised-button color="primary" type="submit" [disabled]="form.invalid || loading">
+      <button
+        mat-flat-button
+        color="primary"
+        type="submit"
+        [disabled]="form.invalid || loading"
+        [attr.aria-busy]="loading"
+      >
         {{ loading ? ('auth.creatingAccount' | translate) : ('auth.createAccountButton' | translate) }}
       </button>
     </form>
