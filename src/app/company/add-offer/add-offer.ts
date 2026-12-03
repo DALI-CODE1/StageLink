@@ -10,6 +10,7 @@ import { MatSelectModule } from "@angular/material/select";
 import { from } from "rxjs";
 import { supabase } from "../../core/supabase.client";
 import { isLateApplication } from "../../core/late-check";
+import { TranslatePipe } from '../../core/translate.pipe';
 
 @Component({
   selector: "app-add-offer",
@@ -21,6 +22,7 @@ import { isLateApplication } from "../../core/late-check";
     MatInputModule,
     MatRadioModule,
     MatSelectModule,
+    TranslatePipe
   ],
   templateUrl: "./add-offer.html",
   styleUrl: "./add-offer.css",
