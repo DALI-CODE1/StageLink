@@ -2,8 +2,6 @@
 
 A web platform that connects IT students looking for an internship (stage / PFE) with companies.
 
-> **Status:** academic project, in development. The features below are planned.
-
 ## The problem
 
 IT students search for internships across LinkedIn, Facebook and word of mouth, and often get no reply or follow-up after applying. Companies lack one simple place to publish offers and receive applications.
@@ -67,7 +65,13 @@ npm start
 
 Then open http://localhost:4200.
 
-Add your Supabase project URL and public (anon or publishable) key to the app's environment configuration. Never put the secret or `service_role` key in the Angular code.
+### Supabase configuration
+
+Set your Supabase project URL and public (anon or publishable) key in:
+
+- `src/environments/environment.development.ts` for local development (`npm start`)
+- `src/environments/environment.ts` for production builds
+
 
 ## Planned project structure
 
@@ -90,6 +94,3 @@ src/app/
 - Offer recommendations
 - Progressive Web App
 
-## Team
-
-- dali & dalila
